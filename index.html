@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIANOCHE ROULETTE · Ruleta Europea Multijugador</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES DE DISEÑO · MEDIANOCHE ROULETTE (MORADO + VERDE OSCURO)
+       ========================================================================= */
+    :root {
+      --bg-deep: #110620;
+      --bg-purple-1: #1a0b2e;
+      --bg-purple-2: #2d1452;
+      --purple-primary: #6d28d9;
+      --purple-bright: #9333ea;
+      --purple-glow: #c084fc;
+      --green-sec-1: #0b3d2c;
+      --green-sec-2: #0f4c3a;
+      --felt-light: #145a32;
+      --felt-mid: #0f4c3a;
+      --felt-dark: #07291d;
+      --gold-bright: #f5d061;
+      --gold-mid: #d4af37;
+      --gold-dark: #8c6d1f;
+      --red-casino: #c41e2e;
+      --red-bright: #e62e40;
+      --black-casino: #14161a;
+      --green-zero: #0f8a47;
+      --text-main: #f8f5fc;
+      --text-muted: #c4b5d9;
+      --border-purple: rgba(192, 132, 252, 0.34);
+      --border-gold: rgba(212, 175, 55, 0.55);
+      --shadow-heavy: 0 14px 36px rgba(4, 1, 12, 0.72);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 86% 85%, rgba(15, 76, 58, 0.42) 0%, transparent 50%),
+        radial-gradient(circle at 50% 0%, var(--bg-purple-2) 0%, var(--bg-purple-1) 52%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      line-height: 1.38;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. LOBBY Y SALA DE ESPERA MULTIJUGADOR
+       ========================================================================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(147, 51, 234, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 82% 85%, rgba(11, 61, 44, 0.48) 0%, transparent 52%),
+        linear-gradient(160deg, #1a0b2e 0%, #0d041a 60%, #072219 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(165deg, rgba(45, 20, 82, 0.96) 0%, rgba(26, 11, 46, 0.98) 65%, rgba(11, 61, 44, 0.94) 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(245, 208, 97, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin: auto;
+    }
+
+    .lobby-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #d8b4fe, var(--purple-primary) 58%, #220942);
+      border: 1.5px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.58);
+      flex-shrink: 0;
+    }
+
+    .lobby-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 16px rgba(147, 51, 234, 0.65);
+    }
+
+    .lobby-sub {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--purple-glow);
+    }
+
+    .profile-box {
+      background: rgba(14, 5, 28, 0.68);
+      border: 1px solid var(--border-purple);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: rgba(26, 11, 46, 0.9);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.18);
+    }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-swatch:hover { transform: scale(1.12); }
+    .color-swatch.selected {
+      border-color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.65);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mode-card {
+      background: linear-gradient(160deg, rgba(35, 14, 65, 0.9), rgba(11, 52, 37, 0.85));
+      border: 1px solid var(--border-purple);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-card h3 {
+      font-size: 0.94rem;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .mode-card p {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(135deg, var(--purple-primary), var(--purple-bright));
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .green-btn {
+      background: linear-gradient(135deg, #0f5c41, #168058);
+      border-color: #6ee7b7;
+      box-shadow: 0 6px 18px rgba(15, 92, 65, 0.45);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #d4af37, #f5d061);
+      color: #1a0b2e;
+      border-color: #fff3c4;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.45);
+    }
+
+    .waiting-code-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(11, 5, 24, 0.82);
+      border: 1.5px dashed var(--gold-mid);
+    }
+
+    .room-code-big {
+      font-family: monospace;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--gold-bright);
+    }
+
+    .waiting-players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(20, 8, 38, 0.84);
+      border: 1px solid rgba(192, 132, 252, 0.26);
+      font-size: 0.84rem;
+    }
+
+    .player-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .player-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      flex-shrink: 0;
+    }
+
+    .host-crown {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 208, 97, 0.2);
+      border: 1px solid var(--gold-mid);
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       3. CONTENEDOR PRINCIPAL Y BARRA SUPERIOR (HUD)
+       ========================================================================= */
+    .casino-shell {
+      width: 100%;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, rgba(45, 20, 82, 0.96) 0%, rgba(26, 11, 46, 0.97) 60%, rgba(11, 61, 44, 0.95) 100%);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-heavy);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 12px rgba(147, 51, 234, 0.55);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--purple-glow);
+      text-transform: uppercase;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: linear-gradient(180deg, rgba(16, 6, 30, 0.88), rgba(9, 41, 29, 0.8));
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 10px;
+      padding: 5px 11px;
+      display: flex;
+      flex-direction: column;
+      min-width: 92px;
+    }
+
+    .hud-label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+    }
+
+    .hud-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .music-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: linear-gradient(135deg, rgba(45, 20, 82, 0.92), rgba(11, 61, 44, 0.9));
+    }
+
+    .music-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .music-toggle-btn.active { color: var(--gold-bright); }
+
+    .music-slider {
+      width: 68px;
+      accent-color: var(--purple-bright);
+      cursor: pointer;
+    }
+
+    .music-vol-label {
+      font-size: 0.68rem;
+      color: var(--purple-glow);
+      min-width: 28px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-purple);
+      background: linear-gradient(180deg, rgba(53, 22, 95, 0.92), rgba(26, 11, 46, 0.95));
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.55), rgba(15, 76, 58, 0.7));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border-purple);
+      background: rgba(20, 8, 38, 0.85);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch input { display: none; }
+
+    .toggle-track {
+      width: 30px;
+      height: 16px;
+      border-radius: 999px;
+      background: #2f1a4d;
+      position: relative;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      transition: background 0.2s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #d8c8eb;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: linear-gradient(90deg, var(--purple-primary), #15803d);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(14px);
+      background: var(--gold-bright);
+    }
+
+    /* =========================================================================
+       4. DISPOSICIÓN PRINCIPAL: RUEDA + MESA + CRUPIER FELICU TOBIS
+       ========================================================================= */
+    .casino-grid {
+      display: grid;
+      grid-template-columns: minmax(275px, 340px) minmax(0, 1fr) minmax(225px, 255px);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: linear-gradient(165deg, rgba(39, 17, 71, 0.94) 0%, rgba(21, 9, 38, 0.96) 66%, rgba(11, 51, 36, 0.94) 100%);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-heavy);
+      padding: 12px;
+      position: relative;
+    }
+
+    /* =========================================================================
+       5. COLUMNA IZQUIERDA: RUEDA EUROPEA + SALA MULTIJUGADOR
+       ========================================================================= */
+    .wheel-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wheel-stage {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      filter: drop-shadow(0 12px 26px rgba(109, 40, 217, 0.45));
+    }
+
+    .result-banner {
+      width: 100%;
+      min-height: 62px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 6, 31, 0.9), rgba(9, 43, 31, 0.88));
+      border: 1px solid rgba(192, 132, 252, 0.34);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #ffffff;
+      border: 2px solid var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    .result-badge.red { background: linear-gradient(145deg, var(--red-bright), #8c121f); }
+    .result-badge.black { background: linear-gradient(145deg, #323741, #111317); }
+    .result-badge.green { background: linear-gradient(145deg, #15a858, #0a5e30); }
+    .result-badge.idle { background: linear-gradient(145deg, #4c1d95, #1e0b3b); color: var(--gold-bright); font-size: 0.95rem; }
+
+    .result-text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .result-headline {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .result-subline {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .payout-breakdown {
+      width: 100%;
+      max-height: 105px;
+      overflow-y: auto;
+      background: rgba(13, 5, 25, 0.82);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.74rem;
+      display: none;
+    }
+
+    .payout-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Panel Jugadores en Sala */
+    .room-panel {
+      width: 100%;
+      background: rgba(13, 5, 26, 0.84);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .room-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.24);
+    }
+
+    .room-code-chip {
+      font-family: monospace;
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--gold-bright);
+      background: rgba(109, 40, 217, 0.35);
+      border: 1px solid var(--gold-mid);
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .room-players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .room-player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 12, 56, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.2);
+      font-size: 0.74rem;
+    }
+
+    .room-player-meta {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    /* =========================================================================
+       6. COLUMNA CENTRAL: PAÑO EUROPEO, HIPÓDROMO Y CONTROLES
+       ========================================================================= */
+    .table-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .felt-container {
+      background: radial-gradient(ellipse at 50% 35%, var(--felt-light) 0%, var(--felt-mid) 56%, var(--felt-dark) 100%);
+      border: 3px solid var(--gold-mid);
+      border-radius: var(--radius-lg);
+      padding: 12px 10px;
+      box-shadow:
+        inset 0 0 46px rgba(10, 3, 22, 0.56),
+        0 0 0 2px rgba(147, 51, 234, 0.38),
+        0 12px 30px rgba(0, 0, 0, 0.55);
+      position: relative;
+      user-select: none;
+    }
+
+    .felt-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bet-tooltip {
+      font-size: 0.76rem;
+      color: var(--gold-bright);
+      background: rgba(24, 9, 44, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      border-radius: 999px;
+      padding: 4px 12px;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .phase-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 76, 58, 0.9);
+      border: 1px solid #6ee7b7;
+      color: #a7f3d0;
+    }
+
+    .phase-pill.locked {
+      background: rgba(147, 51, 234, 0.35);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    /* Cuadrícula del paño europeo */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .roulette-board {
+      position: relative;
+      min-width: 600px;
+      display: grid;
+      grid-template-columns: 52px repeat(12, 1fr) 52px;
+      grid-template-rows: repeat(3, 52px) 40px 40px;
+      gap: 2px;
+      background: rgba(212, 175, 55, 0.45);
+      padding: 2px;
+      border-radius: 8px;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: var(--felt-mid);
+      cursor: pointer;
+      transition: filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .cell.zero {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      background: linear-gradient(180deg, #138f4c, #0a5e30);
+      border-radius: 6px 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .cell.num-red .num-oval {
+      background: linear-gradient(145deg, var(--red-bright), #941421);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .cell.num-black .num-oval {
+      background: linear-gradient(145deg, #2d323b, #111317);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .num-oval {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .cell.outside {
+      background: linear-gradient(180deg, rgba(16, 74, 52, 0.95), rgba(9, 46, 33, 0.98));
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .cell.outside.red-diamond { background: linear-gradient(145deg, #c41e2e, #7c111c); color: #fff; }
+    .cell.outside.black-diamond { background: linear-gradient(145deg, #262a31, #0f1114); color: #fff; }
+
+    .cell.highlighted {
+      filter: brightness(1.32);
+      box-shadow: inset 0 0 0 2.5px var(--gold-bright);
+      z-index: 3;
+    }
+
+    .cell.winning-cell {
+      box-shadow: inset 0 0 0 3px #fff7cc, 0 0 18px rgba(245, 208, 97, 0.95);
+      animation: winPulse 0.9s ease-in-out infinite alternate;
+      z-index: 5;
+    }
+
+    @keyframes winPulse {
+      from { filter: brightness(1.15); }
+      to { filter: brightness(1.48); }
+    }
+
+    /* Capa de zonas de clic precisas (caballos, transversales, cuadros, seisenas) */
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .bet-hotspot {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 10;
+    }
+
+    .bet-hotspot:hover {
+      background: rgba(245, 208, 97, 0.45);
+      box-shadow: 0 0 10px rgba(245, 208, 97, 0.8);
+    }
+
+    /* Capa de fichas sobre el paño */
+    .chips-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .table-chip {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #ffffff;
+      border: 2.5px dashed rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      transition: transform 0.16s ease;
+    }
+
+    .table-chip.win-chip {
+      box-shadow: 0 0 16px #f5d061, 0 0 0 2px #fff;
+      transform: translate(-50%, -56%) scale(1.14);
+    }
+
+    .other-bets-dots {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .other-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Marcador Dolly */
+    .dolly-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #f5d061 55%, #8c6d1f);
+      border: 2px solid #1a0b2e;
+      box-shadow: 0 0 18px rgba(245, 208, 97, 0.95), 0 5px 12px rgba(0, 0, 0, 0.7);
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Hipódromo (Racetrack) */
+    .racetrack-wrapper {
+      background: linear-gradient(135deg, rgba(26, 11, 46, 0.88), rgba(7, 36, 25, 0.9));
+      border: 1.5px solid rgba(192, 132, 252, 0.44);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .racetrack-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .racetrack-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .neighbor-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .neighbor-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: rgba(35, 14, 65, 0.9);
+      color: var(--text-main);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .neighbor-btn.active {
+      background: var(--purple-primary);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .call-bets-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .call-bet-btn {
+      padding: 5px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 97, 0.55);
+      background: rgba(26, 11, 46, 0.88);
+      color: var(--gold-bright);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .call-bet-btn:hover {
+      background: rgba(109, 40, 217, 0.6);
+    }
+
+    .racetrack-nums {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 3px;
+      padding-bottom: 2px;
+    }
+
+    .rt-num {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .rt-num.red { background: var(--red-casino); }
+    .rt-num.black { background: var(--black-casino); }
+    .rt-num.green { background: var(--green-zero); }
+
+    /* Barra de Fichas y Controles */
+    .controls-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(45, 20, 82, 0.95) 0%, rgba(21, 9, 38, 0.97) 68%, rgba(11, 52, 37, 0.95) 100%);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-heavy);
+    }
+
+    .chip-rack {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .chip-btn[data-val="1"] { background: radial-gradient(circle, #64748b, #334155); }
+    .chip-btn[data-val="5"] { background: radial-gradient(circle, #ef4444, #991b1b); }
+    .chip-btn[data-val="25"] { background: radial-gradient(circle, #10b981, #065f46); }
+    .chip-btn[data-val="100"] { background: radial-gradient(circle, #334155, #0f172a); }
+    .chip-btn[data-val="500"] { background: radial-gradient(circle, #a855f7, #581c87); }
+
+    .chip-btn.selected {
+      transform: translateY(-4px) scale(1.12);
+      box-shadow: 0 0 0 3px var(--gold-bright), 0 8px 18px rgba(245, 208, 97, 0.45);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ctrl-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: linear-gradient(180deg, #3f1b73, #200d3d);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      filter: brightness(1.16);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .spin-btn {
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: 1.5px solid #fff3c4;
+      background: linear-gradient(135deg, #d4af37, #f5d061);
+      color: #1a0b2e;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       7. COLUMNA DERECHA: CRUPIER DIGITAL FELICU TOBIS
+       ========================================================================= */
+    .croupier-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+    }
+
+    .croupier-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.28);
+    }
+
+    .croupier-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(11, 61, 44, 0.85);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .croupier-speech {
+      width: 100%;
+      min-height: 60px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(11, 56, 40, 0.94), rgba(26, 11, 46, 0.95));
+      border: 1px solid var(--border-gold);
+      color: #fdf8eb;
+      font-size: 0.77rem;
+      line-height: 1.36;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .croupier-speech::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 11px;
+      height: 11px;
+      background: #141c24;
+      border-right: 1px solid var(--border-gold);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .croupier-stage {
+      width: 100%;
+      max-width: 215px;
+      aspect-ratio: 4 / 4.8;
+      border-radius: 15px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(147, 51, 234, 0.34), transparent 58%),
+        radial-gradient(circle at 50% 88%, rgba(15, 76, 58, 0.56), transparent 60%),
+        linear-gradient(180deg, #240f44 0%, #120624 55%, #07261c 100%);
+      border: 2px solid rgba(212, 175, 55, 0.6);
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.62), 0 8px 20px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .croupier-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: bottom center;
+      animation: croupierBreathe 4.2s ease-in-out infinite;
+    }
+
+    .croupier-stage.dealing .croupier-svg {
+      animation: croupierDeal 0.85s ease-in-out infinite alternate;
+    }
+
+    .croupier-stage.celebrate .croupier-svg {
+      animation: croupierCelebrate 0.55s ease-in-out 3;
+    }
+
+    @keyframes croupierBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.012); }
+    }
+
+    @keyframes croupierDeal {
+      from { transform: translateY(0) rotate(-1.5deg); }
+      to { transform: translateY(-3px) rotate(1.5deg); }
+    }
+
+    @keyframes croupierCelebrate {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .croupier-eyes-group {
+      transform-origin: 110px 92px;
+      animation: croupierBlink 5.4s infinite;
+    }
+
+    @keyframes croupierBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.08); }
+    }
+
+    .croupier-photo-overlay {
+      position: absolute;
+      top: 12.5%;
+      left: 50%;
+      width: 44%;
+      aspect-ratio: 1 / 1.15;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 46% 46%;
+      overflow: hidden;
+      border: 2px solid rgba(212, 175, 55, 0.78);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 4;
+      background: #1a0b2e;
+    }
+
+    .croupier-photo-overlay.active { display: block; }
+
+    .croupier-photo-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+      display: block;
+    }
+
+    .croupier-nameplate {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(11, 5, 22, 0.8);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+    }
+
+    .croupier-name {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .croupier-role {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .croupier-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .croupier-btn-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .croupier-mini-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: linear-gradient(180deg, rgba(64, 24, 117, 0.9), rgba(11, 56, 39, 0.9));
+      color: var(--text-main);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .croupier-mini-btn:hover {
+      border-color: var(--gold-bright);
+      filter: brightness(1.14);
+    }
+
+    /* =========================================================================
+       8. ESTADÍSTICAS, TOAST Y MODALES
+       ========================================================================= */
+    .stats-panel {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stats-box {
+      background: linear-gradient(160deg, rgba(20, 8, 38, 0.88), rgba(9, 41, 29, 0.85));
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stats-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .history-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .hist-pill {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .hist-pill.red { background: var(--red-casino); }
+    .hist-pill.black { background: var(--black-casino); }
+    .hist-pill.green { background: var(--green-zero); }
+    .hist-pill.latest { border: 2px solid var(--gold-bright); transform: scale(1.1); }
+
+    .ratio-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.74rem;
+    }
+
+    .ratio-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .ratio-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .hot-cold-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.74rem;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, rgba(45, 20, 82, 0.98), rgba(11, 61, 44, 0.98));
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      z-index: 250;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 2, 16, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 220;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(165deg, #2d1452 0%, #1a0b2e 62%, #0b3d2c 100%);
+      border: 1.5px solid var(--gold-mid);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.28);
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      color: var(--gold-bright);
+      font-size: 1.08rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .rules-table th, .rules-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+
+    .rules-table th { color: var(--gold-bright); }
+
+    /* =========================================================================
+       9. RESPONSIVE (TABLET, MÓVIL E IFRAME)
+       ========================================================================= */
+    @media (max-width: 1220px) {
+      .casino-grid {
+        grid-template-columns: minmax(280px, 1fr) minmax(230px, 290px);
+      }
+      .table-column { grid-column: 1 / -1; order: 2; }
+      .wheel-panel { order: 1; }
+      .croupier-panel { order: 1; }
+      .stats-panel { grid-template-columns: 1fr 1fr; }
+      .stats-box.history-box { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 780px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      .profile-box { grid-template-columns: 1fr; }
+      .casino-grid { grid-template-columns: 1fr; }
+      .stats-panel { grid-template-columns: 1fr; }
+      .call-bets-row { grid-template-columns: repeat(2, 1fr); }
+      .spin-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PANTALLA 1: LOBBY PRINCIPAL
+       ========================================================================= -->
+  <section class="overlay-screen" id="lobbyScreen" aria-label="Lobby de Medianoche Roulette">
+    <div class="lobby-card">
+      <div class="lobby-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M15.8 4.4A8.2 8.2 0 1 0 19.6 15.8 6.8 6.8 0 0 1 15.8 4.4Z" fill="#f5d061" stroke="#1a0b2e" stroke-width="1.3"/>
+            <circle cx="17.5" cy="6.8" r="1.4" fill="#ffffff"/>
+          </svg>
+        </div>
+        <h1 class="lobby-title">MEDIANOCHE ROULETTE</h1>
+        <div class="lobby-sub">Salón Europeo Multijugador · Crupier Felicu Tobis</div>
+      </div>
+
+      <div class="profile-box">
+        <div class="field-group">
+          <label class="field-label" for="playerNameInput">Tu Nombre en Mesa</label>
+          <input type="text" id="playerNameInput" class="text-input" maxlength="16" placeholder="Ej. Eloy, Marta, Carlos..." value="Jugador" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Color de Ficha</span>
+          <div class="color-picker-row" id="colorPickerRow">
+            <button type="button" class="color-swatch selected" data-color="#f5d061" style="background:#f5d061" title="Dorado"></button>
+            <button type="button" class="color-swatch" data-color="#38bdf8" style="background:#38bdf8" title="Cian"></button>
+            <button type="button" class="color-swatch" data-color="#f472b6" style="background:#f472b6" title="Rosa"></button>
+            <button type="button" class="color-swatch" data-color="#4ade80" style="background:#4ade80" title="Verde Neón"></button>
+            <button type="button" class="color-swatch" data-color="#fb923c" style="background:#fb923c" title="Naranja"></button>
+            <button type="button" class="color-swatch" data-color="#c084fc" style="background:#c084fc" title="Amatista"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card">
+          <div>
+            <h3>Crear Partida (Anfitrión)</h3>
+            <p>Genera un código de 5 caracteres para invitar a tus amigos. Tú también apuestas y controlas el giro.</p>
+          </div>
+          <button type="button" class="primary-btn gold-btn" id="btnCreateRoom">Crear Sala</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <h3>Unirse a Partida</h3>
+            <p>Introduce el código que te ha compartido el anfitrión para entrar en su mesa.</p>
+          </div>
+          <input type="text" id="joinCodeInput" class="text-input code-input" maxlength="5" placeholder="K7M4P" />
+          <button type="button" class="primary-btn" id="btnJoinRoom">Unirse</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <h3>Jugar Solo (Local)</h3>
+            <p>Entra al instante a la mesa de Medianoche Roulette sin crear sala online.</p>
+          </div>
+          <button type="button" class="primary-btn green-btn" id="btnPlaySolo">Jugar Solo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PANTALLA 2: SALA DE ESPERA (MULTIJUGADOR)
+       ========================================================================= -->
+  <section class="overlay-screen hidden" id="waitingScreen" aria-label="Sala de espera">
+    <div class="lobby-card" style="max-width:540px;">
+      <div class="lobby-brand">
+        <h2 class="lobby-title" style="font-size:1.45rem;">SALA DE ESPERA</h2>
+        <div class="lobby-sub">Comparte este código con tus amigos</div>
+      </div>
+
+      <div class="waiting-code-box">
+        <div>
+          <div class="field-label">Código de Sala</div>
+          <div class="room-code-big" id="waitingRoomCode">-----</div>
+        </div>
+        <button type="button" class="primary-btn gold-btn" id="btnCopyWaitingCode" style="width:auto; padding:10px 16px;">Copiar Código</button>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Jugadores Conectados (<span id="waitingCount">0</span>)</span>
+        <div class="waiting-players-list" id="waitingPlayersList"></div>
+      </div>
+
+      <div id="waitingHostControls" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="primary-btn green-btn" id="btnStartGame">Iniciar Partida</button>
+      </div>
+
+      <div id="waitingGuestNote" style="text-align:center; font-size:0.84rem; color:var(--purple-glow);">
+        Esperando a que el anfitrión inicie la partida...
+      </div>
+
+      <button type="button" class="ctrl-btn" id="btnLeaveWaiting" style="width:100%;">Salir al Lobby</button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PANTALLA 3: MESA PRINCIPAL DE MEDIANOCHE ROULETTE
+       ========================================================================= -->
+  <div class="casino-shell hidden" id="gameShell">
+    <!-- BARRA SUPERIOR (HUD) -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true" style="width:38px; height:38px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M15.8 4.4A8.2 8.2 0 1 0 19.6 15.8 6.8 6.8 0 0 1 15.8 4.4Z" fill="#f5d061" stroke="#1a0b2e" stroke-width="1.3"/>
+            <circle cx="17.5" cy="6.8" r="1.3" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MEDIANOCHE ROULETTE</div>
+          <div class="brand-sub" id="modeSubtitle">Ruleta Europea 0–36</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill">
+          <span class="hud-label">Saldo</span>
+          <span class="hud-val" id="hudBalance">1.000</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Apuesta</span>
+          <span class="hud-val" id="hudBet">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Último Premio</span>
+          <span class="hud-val" id="hudLastWin">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="music-control" title="Música ambiental de casino">
+          <button type="button" class="music-toggle-btn active" id="btnMusic">
+            <span id="musicBtnLabel">♫ Música: ON</span>
+          </button>
+          <input type="range" id="musicVolume" class="music-slider" min="0" max="100" value="45" aria-label="Volumen música" />
+          <span class="music-vol-label" id="musicVolLabel">45%</span>
+        </div>
+
+        <label class="toggle-switch" title="La Partage: devuelve el 50% en suertes sencillas si sale 0">
+          <input type="checkbox" id="laPartageToggle" />
+          <span class="toggle-track"></span>
+          <span>La Partage</span>
+        </label>
+
+        <button class="icon-btn active" id="btnMute" type="button"><span id="muteLabel">FX: ON</span></button>
+        <button class="icon-btn" id="btnRecharge" type="button">+1000</button>
+        <button class="icon-btn" id="btnRules" type="button">Reglas</button>
+        <button class="icon-btn" id="btnExitLobby" type="button">Salir</button>
+      </div>
+    </header>
+
+    <!-- ÁREA CENTRAL: RUEDA + PAÑO + FELICU TOBIS -->
+    <main class="casino-grid">
+      <!-- COLUMNA IZQUIERDA: RUEDA Y SALA -->
+      <section class="panel-card wheel-panel">
+        <div class="wheel-stage" id="wheelStage">
+          <canvas id="wheelCanvas"></canvas>
+        </div>
+
+        <div class="result-banner">
+          <div class="result-badge idle" id="resultBadge">—</div>
+          <div class="result-text-wrap">
+            <div class="result-headline" id="resultHeadline">Hagan juego, señores</div>
+            <div class="result-subline" id="resultSubline">Coloca tus fichas sobre el paño europeo.</div>
+          </div>
+        </div>
+
+        <div class="payout-breakdown" id="payoutBreakdown"></div>
+
+        <!-- Panel de Jugadores en Sala (solo visible en multijugador) -->
+        <div class="room-panel hidden" id="roomPanel">
+          <div class="room-panel-head">
+            <span class="stats-title">Jugadores en Sala</span>
+            <button type="button" class="room-code-chip" id="btnCopyRoomChip" title="Clic para copiar código">-----</button>
+          </div>
+          <div class="room-players-list" id="roomPlayersList"></div>
+        </div>
+      </section>
+
+      <!-- COLUMNA CENTRAL: PAÑO EUROPEO, HIPÓDROMO Y CONTROLES -->
+      <section class="table-column">
+        <div class="felt-container">
+          <div class="felt-header-row">
+            <div class="bet-tooltip" id="betTooltip">Pasa el ratón por el paño para ver la apuesta y pago</div>
+            <div class="phase-pill" id="phasePill">Fase de Apuestas</div>
+          </div>
+
+          <div class="table-scroll">
+            <div class="roulette-board" id="rouletteBoard">
+              <div class="hotspot-layer" id="hotspotLayer"></div>
+              <div class="chips-layer" id="chipsLayer"></div>
+              <div class="dolly-marker" id="dollyMarker"></div>
+            </div>
+          </div>
+
+          <!-- Hipódromo (Racetrack) -->
+          <div class="racetrack-wrapper">
+            <div class="racetrack-top">
+              <span class="racetrack-title">Hipódromo · Apuestas Anunciadas</span>
+              <div class="neighbor-controls">
+                <span>Vecinos:</span>
+                <button type="button" class="neighbor-btn" data-n="1">±1</button>
+                <button type="button" class="neighbor-btn active" data-n="2">±2</button>
+                <button type="button" class="neighbor-btn" data-n="3">±3</button>
+              </div>
+            </div>
+            <div class="call-bets-row">
+              <button type="button" class="call-bet-btn" data-call="voisins">Vecinos del 0</button>
+              <button type="button" class="call-bet-btn" data-call="tiers">Tercio</button>
+              <button type="button" class="call-bet-btn" data-call="orphelins">Huérfanos</button>
+              <button type="button" class="call-bet-btn" data-call="jeuzero">Juego del 0</button>
+            </div>
+            <div class="racetrack-nums" id="racetrackNums"></div>
+          </div>
+        </div>
+
+        <!-- Dock de Fichas y Acciones -->
+        <div class="controls-dock">
+          <div class="chip-rack" id="chipRack">
+            <button type="button" class="chip-btn" data-val="1">1</button>
+            <button type="button" class="chip-btn selected" data-val="5">5</button>
+            <button type="button" class="chip-btn" data-val="25">25</button>
+            <button type="button" class="chip-btn" data-val="100">100</button>
+            <button type="button" class="chip-btn" data-val="500">500</button>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="ctrl-btn" id="btnUndo">Deshacer</button>
+            <button type="button" class="ctrl-btn" id="btnClear">Limpiar</button>
+            <button type="button" class="ctrl-btn" id="btnRebet">Repetir</button>
+            <button type="button" class="ctrl-btn" id="btnDouble">x2</button>
+            <button type="button" class="spin-btn" id="btnSpin">Girar Ruleta</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: CRUPIER DIGITAL FELICU TOBIS -->
+      <aside class="panel-card croupier-panel" aria-label="Crupier digital Felicu Tobis">
+        <div class="croupier-header">
+          <span class="croupier-live-badge"><span class="live-dot"></span>En Mesa</span>
+          <span style="font-size:0.68rem; color:var(--purple-glow); text-transform:uppercase; letter-spacing:0.08em;">Mesa VIP #01</span>
+        </div>
+
+        <div class="croupier-speech" id="croupierSpeech" aria-live="polite">
+          ¡Bienvenidos a Medianoche Roulette! Soy Felicu Tobis. ¡Hagan juego, señores!
+        </div>
+
+        <div class="croupier-stage" id="croupierStage">
+          <svg class="croupier-svg" viewBox="0 0 220 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retrato digital de Felicu Tobis">
+            <defs>
+              <linearGradient id="suitPurple" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c166b"/>
+                <stop offset="55%" stop-color="#220b40"/>
+                <stop offset="100%" stop-color="#120524"/>
+              </linearGradient>
+              <linearGradient id="vestGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#145a32"/>
+                <stop offset="100%" stop-color="#072b1a"/>
+              </linearGradient>
+              <linearGradient id="skinTone" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3cdb6"/>
+                <stop offset="58%" stop-color="#e5b396"/>
+                <stop offset="100%" stop-color="#cf9678"/>
+              </linearGradient>
+              <linearGradient id="neckTone" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c98e70"/>
+                <stop offset="100%" stop-color="#e3b194"/>
+              </linearGradient>
+              <linearGradient id="hairDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3d281f"/>
+                <stop offset="100%" stop-color="#1f130e"/>
+              </linearGradient>
+              <linearGradient id="bowGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5d061"/>
+                <stop offset="55%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8c6d1f"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="110" cy="96" r="76" fill="rgba(147, 51, 234, 0.16)"/>
+            <!-- Chaqueta esmoquin morado oscuro -->
+            <path d="M18 265 C22 204, 48 182, 82 174 L138 174 C172 182, 198 204, 202 265 Z" fill="url(#suitPurple)" stroke="#6d28d9" stroke-width="1.4"/>
+            <!-- Chaleco verde oscuro -->
+            <path d="M68 175 L152 175 L162 265 L58 265 Z" fill="url(#vestGreen)"/>
+            <!-- Solapas con borde dorado -->
+            <path d="M78 174 L98 232 L62 246 L52 192 Z" fill="#2b0f52" stroke="#d4af37" stroke-width="1"/>
+            <path d="M142 174 L122 232 L158 246 L168 192 Z" fill="#2b0f52" stroke="#d4af37" stroke-width="1"/>
+            <!-- Camisa blanca -->
+            <polygon points="84,173 136,173 110,236" fill="#f7f5fb"/>
+            <polygon points="86,166 108,187 92,193" fill="#ffffff" stroke="#d9d4e3" stroke-width="0.9"/>
+            <polygon points="134,166 112,187 128,193" fill="#ffffff" stroke="#d9d4e3" stroke-width="0.9"/>
+            <!-- Botones dorados -->
+            <circle cx="110" cy="240" r="3" fill="#f5d061" stroke="#7d5c11" stroke-width="0.8"/>
+            <circle cx="110" cy="255" r="3" fill="#f5d061" stroke="#7d5c11" stroke-width="0.8"/>
+            <!-- Insignia dorada F. TOBIS en la solapa -->
+            <rect x="135" y="205" width="32" height="12" rx="3" fill="#1a0b2e" stroke="#f5d061" stroke-width="1"/>
+            <text x="151" y="213.5" text-anchor="middle" fill="#f5d061" font-size="6.4" font-weight="800" font-family="sans-serif">F. TOBIS</text>
+            <!-- Pajarita dorada -->
+            <path d="M110 189 L91 180 C88 186, 88 193, 91 199 Z" fill="url(#bowGold)" stroke="#5c4208" stroke-width="0.8"/>
+            <path d="M110 189 L129 180 C132 186, 132 193, 129 199 Z" fill="url(#bowGold)" stroke="#5c4208" stroke-width="0.8"/>
+            <rect x="105.5" y="184" width="9" height="10" rx="3" fill="#f5d061" stroke="#5c4208" stroke-width="0.8"/>
+            <!-- Cuello -->
+            <path d="M93 148 L93 175 C93 185, 127 185, 127 175 L127 148 Z" fill="url(#neckTone)"/>
+            <!-- Cabello lateral posterior -->
+            <path d="M62 84 C60 112, 65 130, 72 138 L78 124 L69 86 Z" fill="url(#hairDark)"/>
+            <path d="M158 84 C160 110, 155 128, 148 136 L142 122 L151 86 Z" fill="url(#hairDark)"/>
+            <!-- Orejas -->
+            <ellipse cx="66" cy="105" rx="7.2" ry="12.5" fill="#e2ae91" stroke="#c38b6f" stroke-width="1"/>
+            <ellipse cx="154" cy="105" rx="7.2" ry="12.5" fill="#e2ae91" stroke="#c38b6f" stroke-width="1"/>
+            <!-- Cabeza -->
+            <path d="M68 88 C68 50, 86 38, 110 38 C134 38, 152 50, 152 88 C152 118, 145 138, 132 150 C123 158, 116 161, 110 161 C104 161, 97 158, 88 150 C75 138, 68 118, 68 88 Z" fill="url(#skinTone)"/>
+            <!-- Sutil barba incipiente -->
+            <path d="M77 126 C81 146, 96 159, 110 159 C124 159, 139 146, 143 126 C135 142, 122 148, 110 148 C98 148, 85 142, 77 126 Z" fill="rgba(70, 48, 38, 0.12)"/>
+            <!-- Cabello corto en lados y despejado/fino arriba -->
+            <path d="M67 98 C64 78, 68 58, 79 48 C87 42, 95 40, 102 41 C93 45, 86 52, 81 62 C76 72, 74 86, 73 99 Z" fill="url(#hairDark)"/>
+            <path d="M153 98 C156 78, 152 58, 141 48 C133 42, 125 40, 118 41 C127 45, 134 52, 139 62 C144 72, 146 86, 147 99 Z" fill="url(#hairDark)"/>
+            <path d="M85 46 C96 37, 124 37, 135 46 C125 43, 95 43, 85 46 Z" fill="rgba(46, 30, 22, 0.52)"/>
+            <!-- Cejas pobladas oscuras -->
+            <path d="M77 83 C84 78.5, 95 79.5, 103 83.2 C102 86.2, 94 86.5, 84 85.8 C80 85.6, 77.5 85, 77 83 Z" fill="#231610"/>
+            <path d="M143 83 C136 78.5, 125 79.5, 117 83.2 C118 86.2, 126 86.5, 136 85.8 C140 85.6, 142.5 85, 143 83 Z" fill="#231610"/>
+            <!-- Ojos castaños con parpadeo -->
+            <g class="croupier-eyes-group">
+              <path d="M80 94 Q91 88 101 94 Q91 100 80 94 Z" fill="#ffffff"/>
+              <circle cx="91.5" cy="94" r="4.6" fill="#4f3524"/>
+              <circle cx="91.5" cy="94" r="2.3" fill="#170f0b"/>
+              <circle cx="90" cy="92.4" r="1.2" fill="#ffffff"/>
+              <path d="M79.5 94 Q91 87.5 101.5 94" fill="none" stroke="#2c1b13" stroke-width="1.9" stroke-linecap="round"/>
+
+              <path d="M119 94 Q129 88 140 94 Q129 100 119 94 Z" fill="#ffffff"/>
+              <circle cx="128.5" cy="94" r="4.6" fill="#4f3524"/>
+              <circle cx="128.5" cy="94" r="2.3" fill="#170f0b"/>
+              <circle cx="127" cy="92.4" r="1.2" fill="#ffffff"/>
+              <path d="M118.5 94 Q129 87.5 140.5 94" fill="none" stroke="#2c1b13" stroke-width="1.9" stroke-linecap="round"/>
+            </g>
+            <!-- Nariz -->
+            <path d="M110 92 L108.5 113 C106 116, 108 119, 112 119 C115.5 119, 117 116.5, 115 114" fill="none" stroke="#ba7f63" stroke-width="1.7" stroke-linecap="round"/>
+            <!-- Sonrisa amable -->
+            <path id="croupierMouth" d="M95 131 Q110 139.5 125 130.5" fill="none" stroke="#995047" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+
+          <div class="croupier-photo-overlay" id="croupierPhotoOverlay">
+            <img id="croupierPhotoImg" alt="Foto real de Felicu Tobis" />
+          </div>
+        </div>
+
+        <div class="croupier-nameplate">
+          <div class="croupier-name">Felicu Tobis · Crupier</div>
+          <div class="croupier-role">Anfitrión Oficial · Medianoche Roulette</div>
+        </div>
+
+        <div class="croupier-actions">
+          <div class="croupier-btn-row">
+            <button type="button" class="croupier-mini-btn" id="btnTipCroupier">Propina (5)</button>
+            <button type="button" class="croupier-mini-btn" id="btnUploadCroupierPhoto">Usar Foto Real</button>
+          </div>
+          <button type="button" class="croupier-mini-btn hidden" id="btnResetCroupierPhoto">Restaurar SVG</button>
+          <input type="file" id="croupierPhotoInput" accept="image/*" class="hidden" />
+        </div>
+      </aside>
+    </main>
+
+    <!-- PANEL DE ESTADÍSTICAS EN TIEMPO REAL -->
+    <section class="panel-card stats-panel" aria-label="Estadísticas de la mesa">
+      <div class="stats-box history-box">
+        <div class="stats-title">Últimos 20 Números</div>
+        <div class="history-strip" id="historyStrip">
+          <span style="font-size:0.76rem; color:var(--text-muted);">Sin tiradas todavía.</span>
+        </div>
+      </div>
+
+      <div class="stats-box">
+        <div class="stats-title">Distribución</div>
+        <div class="ratio-bar-row">
+          <div class="ratio-labels">
+            <span>Rojo <strong id="pctRed">0%</strong></span>
+            <span>Cero <strong id="pctZero">0%</strong></span>
+            <span>Negro <strong id="pctBlack">0%</strong></span>
+          </div>
+          <div class="ratio-bar">
+            <div id="barRed" style="width:0%; background:#e62e40;"></div>
+            <div id="barZero" style="width:0%; background:#0f8a47;"></div>
+            <div id="barBlack" style="width:0%; background:#2d323b;"></div>
+          </div>
+        </div>
+        <div class="ratio-bar-row">
+          <div class="ratio-labels">
+            <span>Par <strong id="pctEven">0%</strong></span>
+            <span>Impar <strong id="pctOdd">0%</strong></span>
+          </div>
+          <div class="ratio-bar">
+            <div id="barEven" style="width:0%; background:#9333ea;"></div>
+            <div id="barOdd" style="width:0%; background:#145a32;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-box">
+        <div class="stats-title">Calientes y Fríos</div>
+        <div class="hot-cold-row">
+          <span style="color:#fb923c; font-weight:700;">Calientes:</span>
+          <div id="hotNumbers" style="display:flex; gap:4px;"></div>
+        </div>
+        <div class="hot-cold-row">
+          <span style="color:#38bdf8; font-weight:700;">Fríos:</span>
+          <div id="coldNumbers" style="display:flex; gap:4px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE REGLAS Y PAGOS -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Reglas y Pagos · MEDIANOCHE ROULETTE</h2>
+        <button type="button" class="modal-close" id="btnCloseRules" aria-label="Cerrar">×</button>
+      </div>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Tipo de Apuesta</th><th>Números</th><th>Pago</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pleno (Straight)</td><td>1 número</td><td>35 : 1</td></tr>
+          <tr><td>Caballo (Split)</td><td>2 números adyacentes</td><td>17 : 1</td></tr>
+          <tr><td>Transversal (Street)</td><td>3 números en fila</td><td>11 : 1</td></tr>
+          <tr><td>Cuadro (Corner)</td><td>4 números en esquina</td><td>8 : 1</td></tr>
+          <tr><td>Seisena (Six Line)</td><td>6 números (2 filas)</td><td>5 : 1</td></tr>
+          <tr><td>Columna / Docena</td><td>12 números</td><td>2 : 1</td></tr>
+          <tr><td>Rojo/Negro, Par/Impar, 1-18/19-36</td><td>18 números</td><td>1 : 1</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.78rem; color:var(--text-muted);">
+        <strong>La Partage:</strong> Si está activada y sale el <strong>0</strong>, recuperas el 50% de tus apuestas en suertes sencillas (1:1).
+      </p>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       LÓGICA PRINCIPAL + FIREBASE MULTIJUGADOR + CANVAS + WEB AUDIO API
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. CONSTANTES DE LA RULETA EUROPEA
+       ========================================================================= */
+    const WHEEL_ORDER = [
+      0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+      5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+    ];
+    const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+    const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    function getColor(n) {
+      if (n === 0) return "green";
+      return RED_NUMS.has(n) ? "red" : "black";
+    }
+
+    function colorNameES(n) {
+      if (n === 0) return "Verde";
+      return RED_NUMS.has(n) ? "Rojo" : "Negro";
+    }
+
+    function secureRandomInt(maxExclusive) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return arr[0] % maxExclusive;
+    }
+
+    function generateRoomCode() {
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += CODE_CHARS[secureRandomInt(CODE_CHARS.length)];
+      }
+      return code;
+    }
+
+    function formatNum(v) {
+      return Number(v || 0).toLocaleString("es-ES", { maximumFractionDigits: 2 });
+    }
+
+    /* =========================================================================
+       2. INICIALIZACIÓN DE FIREBASE (CON AUTH PREVIA OBLIGATORIA)
+       ========================================================================= */
+    const appId = typeof __app_id !== "undefined" ? __app_id : "medianoche-roulette-app";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          return false;
+        }
+        const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        firebaseReady = Boolean(currentUser && db);
+        return firebaseReady;
+      } catch (err) {
+        console.warn("Firebase no disponible, modo local activo:", err);
+        firebaseReady = false;
+        return false;
+      }
+    }
+
+    function getRoomRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "roulette_rooms", code);
+    }
+
+    /* =========================================================================
+       3. MOTOR DE AUDIO (MÚSICA LOUNGE JAZZ + EFECTOS FX WEB AUDIO API)
+       ========================================================================= */
+    class CasinoAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicEnabled = true;
+        this.musicVolume = 0.45;
+        this.musicGain = null;
+        this.musicTimer = null;
+        this.musicStep = 0;
+        this.musicPlaying = false;
+      }
+
+      ensureContext(forMusic = false) {
+        if (!forMusic && this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          if (!this.musicGain) {
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.value = this.musicEnabled ? this.musicVolume * 0.24 : 0;
+            this.musicGain.connect(this.ctx.destination);
+          }
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      setMusicVolume(v) {
+        this.musicVolume = Math.max(0, Math.min(1, v));
+        if (this.musicGain && this.ctx) {
+          const target = this.musicEnabled ? this.musicVolume * 0.24 : 0;
+          this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.05);
+        }
+      }
+
+      startMusic() {
+        if (!this.musicEnabled) return;
+        const ctx = this.ensureContext(true);
+        if (!ctx) return;
+        this.setMusicVolume(this.musicVolume);
+        if (this.musicPlaying) return;
+        this.musicPlaying = true;
+
+        const chords = [
+          { bass: 73.42, notes: [293.66, 349.23, 440.0, 523.25, 659.25] },
+          { bass: 98.00, notes: [293.66, 369.99, 440.0, 493.88, 659.25] },
+          { bass: 65.41, notes: [261.63, 329.63, 392.0, 493.88, 587.33] },
+          { bass: 55.00, notes: [277.18, 329.63, 392.0, 466.16, 587.33] }
+        ];
+        const walk = [1, 1.122, 1.26, 1.498];
+
+        const tick = () => {
+          if (!this.musicPlaying || !this.musicEnabled || !this.ctx || !this.musicGain) return;
+          if (this.ctx.state === "suspended") return;
+          const now = this.ctx.currentTime;
+          const bar = Math.floor(this.musicStep / 4) % chords.length;
+          const beat = this.musicStep % 4;
+          const chord = chords[bar];
+
+          if (beat === 0 || beat === 2) {
+            const dur = beat === 0 ? 1.7 : 1.05;
+            const vol = beat === 0 ? 0.14 : 0.08;
+            chord.notes.forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const flt = this.ctx.createBiquadFilter();
+              const g = this.ctx.createGain();
+              osc.type = i % 2 === 0 ? "sine" : "triangle";
+              osc.frequency.setValueAtTime(f, now);
+              flt.type = "lowpass";
+              flt.frequency.setValueAtTime(1100, now);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(vol / chord.notes.length, now + 0.06);
+              g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+              osc.connect(flt); flt.connect(g); g.connect(this.musicGain);
+              osc.start(now); osc.stop(now + dur + 0.05);
+            });
+          }
+
+          const bOsc = this.ctx.createOscillator();
+          const bFlt = this.ctx.createBiquadFilter();
+          const bG = this.ctx.createGain();
+          bOsc.type = "triangle";
+          bOsc.frequency.setValueAtTime(chord.bass * walk[beat], now);
+          bFlt.type = "lowpass";
+          bFlt.frequency.setValueAtTime(260, now);
+          bG.gain.setValueAtTime(0.0001, now);
+          bG.gain.linearRampToValueAtTime(0.24, now + 0.025);
+          bG.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+          bOsc.connect(bFlt); bFlt.connect(bG); bG.connect(this.musicGain);
+          bOsc.start(now); bOsc.stop(now + 0.58);
+
+          const len = Math.floor(this.ctx.sampleRate * 0.06);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(5200, now);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(beat % 2 === 1 ? 0.07 : 0.035, now);
+          ng.gain.exponentialRampToValueAtTime(0.0008, now + 0.058);
+          src.connect(hp); hp.connect(ng); ng.connect(this.musicGain);
+          src.start(now);
+
+          this.musicStep++;
+        };
+
+        tick();
+        this.musicTimer = setInterval(tick, 660);
+      }
+
+      stopMusic() {
+        this.musicPlaying = false;
+        if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+        if (this.musicGain && this.ctx) {
+          this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+        }
+      }
+
+      toggleMusic() {
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicEnabled) this.startMusic();
+        else this.stopMusic();
+        return this.musicEnabled;
+      }
+
+      playChip() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1450, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.06);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.075);
+      }
+
+      playBallTick() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.03);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.04);
+      }
+
+      playWin(big = false) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = big ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99];
+        notes.forEach((f, i) => {
+          const t = now + i * 0.08;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      }
+
+      playLose() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.28);
+      }
+
+      playTip() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [659.25, 880, 1174.66].forEach((f, i) => {
+          const t = now + i * 0.07;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.27);
+        });
+      }
+    }
+
+    const audio = new CasinoAudio();
+
+    /* =========================================================================
+       4. ESTADO GLOBAL DE LA PARTIDA Y MULTIJUGADOR
+       ========================================================================= */
+    const state = {
+      mode: "solo", // "solo" | "multiplayer"
+      roomCode: null,
+      isHost: true,
+      playerName: "Jugador",
+      playerColor: "#f5d061",
+      balance: 1000,
+      selectedChip: 5,
+      neighborCount: 2,
+      laPartage: false,
+      bets: {}, // { betId: amount }
+      lastBets: {},
+      undoStack: [],
+      history: [],
+      isSpinning: false,
+      phase: "betting", // "betting" | "spinning" | "result"
+      lastAnimatedRound: 0,
+      roomData: null,
+      unsubscribeRoom: null
+    };
+
+    const BET_CATALOG = {};
+
+    /* =========================================================================
+       5. REFERENCIAS AL DOM Y UTILIDADES
+       ========================================================================= */
+    const dom = {
+      lobbyScreen: document.getElementById("lobbyScreen"),
+      waitingScreen: document.getElementById("waitingScreen"),
+      gameShell: document.getElementById("gameShell"),
+      playerNameInput: document.getElementById("playerNameInput"),
+      colorPickerRow: document.getElementById("colorPickerRow"),
+      joinCodeInput: document.getElementById("joinCodeInput"),
+      btnCreateRoom: document.getElementById("btnCreateRoom"),
+      btnJoinRoom: document.getElementById("btnJoinRoom"),
+      btnPlaySolo: document.getElementById("btnPlaySolo"),
+      waitingRoomCode: document.getElementById("waitingRoomCode"),
+      btnCopyWaitingCode: document.getElementById("btnCopyWaitingCode"),
+      waitingCount: document.getElementById("waitingCount"),
+      waitingPlayersList: document.getElementById("waitingPlayersList"),
+      waitingHostControls: document.getElementById("waitingHostControls"),
+      waitingGuestNote: document.getElementById("waitingGuestNote"),
+      btnStartGame: document.getElementById("btnStartGame"),
+      btnLeaveWaiting: document.getElementById("btnLeaveWaiting"),
+      modeSubtitle: document.getElementById("modeSubtitle"),
+      hudBalance: document.getElementById("hudBalance"),
+      hudBet: document.getElementById("hudBet"),
+      hudLastWin: document.getElementById("hudLastWin"),
+      btnMusic: document.getElementById("btnMusic"),
+      musicBtnLabel: document.getElementById("musicBtnLabel"),
+      musicVolume: document.getElementById("musicVolume"),
+      musicVolLabel: document.getElementById("musicVolLabel"),
+      laPartageToggle: document.getElementById("laPartageToggle"),
+      btnMute: document.getElementById("btnMute"),
+      muteLabel: document.getElementById("muteLabel"),
+      btnRecharge: document.getElementById("btnRecharge"),
+      btnRules: document.getElementById("btnRules"),
+      btnExitLobby: document.getElementById("btnExitLobby"),
+      wheelStage: document.getElementById("wheelStage"),
+      wheelCanvas: document.getElementById("wheelCanvas"),
+      resultBadge: document.getElementById("resultBadge"),
+      resultHeadline: document.getElementById("resultHeadline"),
+      resultSubline: document.getElementById("resultSubline"),
+      payoutBreakdown: document.getElementById("payoutBreakdown"),
+      roomPanel: document.getElementById("roomPanel"),
+      btnCopyRoomChip: document.getElementById("btnCopyRoomChip"),
+      roomPlayersList: document.getElementById("roomPlayersList"),
+      betTooltip: document.getElementById("betTooltip"),
+      phasePill: document.getElementById("phasePill"),
+      rouletteBoard: document.getElementById("rouletteBoard"),
+      hotspotLayer: document.getElementById("hotspotLayer"),
+      chipsLayer: document.getElementById("chipsLayer"),
+      dollyMarker: document.getElementById("dollyMarker"),
+      racetrackNums: document.getElementById("racetrackNums"),
+      chipRack: document.getElementById("chipRack"),
+      btnUndo: document.getElementById("btnUndo"),
+      btnClear: document.getElementById("btnClear"),
+      btnRebet: document.getElementById("btnRebet"),
+      btnDouble: document.getElementById("btnDouble"),
+      btnSpin: document.getElementById("btnSpin"),
+      croupierSpeech: document.getElementById("croupierSpeech"),
+      croupierStage: document.getElementById("croupierStage"),
+      croupierMouth: document.getElementById("croupierMouth"),
+      croupierPhotoOverlay: document.getElementById("croupierPhotoOverlay"),
+      croupierPhotoImg: document.getElementById("croupierPhotoImg"),
+      croupierPhotoInput: document.getElementById("croupierPhotoInput"),
+      btnTipCroupier: document.getElementById("btnTipCroupier"),
+      btnUploadCroupierPhoto: document.getElementById("btnUploadCroupierPhoto"),
+      btnResetCroupierPhoto: document.getElementById("btnResetCroupierPhoto"),
+      historyStrip: document.getElementById("historyStrip"),
+      pctRed: document.getElementById("pctRed"),
+      pctZero: document.getElementById("pctZero"),
+      pctBlack: document.getElementById("pctBlack"),
+      barRed: document.getElementById("barRed"),
+      barZero: document.getElementById("barZero"),
+      barBlack: document.getElementById("barBlack"),
+      pctEven: document.getElementById("pctEven"),
+      pctOdd: document.getElementById("pctOdd"),
+      barEven: document.getElementById("barEven"),
+      barOdd: document.getElementById("barOdd"),
+      hotNumbers: document.getElementById("hotNumbers"),
+      coldNumbers: document.getElementById("coldNumbers"),
+      rulesModal: document.getElementById("rulesModal"),
+      btnCloseRules: document.getElementById("btnCloseRules"),
+      toastBox: document.getElementById("toastBox")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastBox.textContent = msg;
+      dom.toastBox.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toastBox.classList.remove("show"), 2800);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(`Código ${text} copiado al portapapeles.`);
+      } catch (e) {
+        showToast(`Código de sala: ${text}`);
+      }
+    }
+
+    let croupierTimer = null;
+    function croupierSay(msg, mood = "idle") {
+      dom.croupierSpeech.textContent = msg;
+      dom.croupierStage.classList.remove("dealing", "celebrate");
+      if (mood === "dealing") dom.croupierStage.classList.add("dealing");
+      if (mood === "celebrate") dom.croupierStage.classList.add("celebrate");
+      dom.croupierMouth.setAttribute(
+        "d",
+        mood === "celebrate"
+          ? "M93 130 Q110 144 127 129.5"
+          : mood === "dealing"
+          ? "M97 132 Q110 136 123 132"
+          : "M95 131 Q110 139.5 125 130.5"
+      );
+      clearTimeout(croupierTimer);
+      if (mood === "celebrate") {
+        croupierTimer = setTimeout(() => dom.croupierStage.classList.remove("celebrate"), 2300);
+      }
+    }
+
+    /* =========================================================================
+       6. CONSTRUCCIÓN DEL PAÑO EUROPEO Y ZONAS DE CLIC PRECISAS
+       ========================================================================= */
+    const cellElements = {}; // num -> element
+
+    function registerBet(id, label, numbers, payout, anchorEl, rx, ry, isEvenMoney = false) {
+      BET_CATALOG[id] = { id, label, numbers, payout, anchorEl, rx, ry, isEvenMoney };
+    }
+
+    function buildBettingTable() {
+      // Limpiar celdas previas manteniendo capas
+      Array.from(dom.rouletteBoard.children).forEach(ch => {
+        if (!ch.classList.contains("hotspot-layer") && !ch.classList.contains("chips-layer") && !ch.classList.contains("dolly-marker")) {
+          ch.remove();
+        }
+      });
+      dom.hotspotLayer.innerHTML = "";
+
+      // Cero
+      const zeroEl = document.createElement("div");
+      zeroEl.className = "cell zero";
+      zeroEl.textContent = "0";
+      dom.rouletteBoard.appendChild(zeroEl);
+      cellElements[0] = zeroEl;
+      registerBet("straight_0", "Pleno 0", [0], 35, zeroEl, 0.5, 0.5);
+      bindCellEvents(zeroEl, "straight_0");
+
+      // Números 1-36 (3 filas x 12 columnas: fila 1 = 3,6..36; fila 2 = 2,5..35; fila 3 = 1,4..34)
+      for (let col = 0; col < 12; col++) {
+        for (let row = 0; row < 3; row++) {
+          const num = col * 3 + (3 - row);
+          const el = document.createElement("div");
+          el.className = `cell ${RED_NUMS.has(num) ? "num-red" : "num-black"}`;
+          el.style.gridColumn = String(col + 2);
+          el.style.gridRow = String(row + 1);
+          el.innerHTML = `<span class="num-oval">${num}</span>`;
+          dom.rouletteBoard.appendChild(el);
+          cellElements[num] = el;
+          const id = `straight_${num}`;
+          registerBet(id, `Pleno ${num}`, [num], 35, el, 0.5, 0.5);
+          bindCellEvents(el, id);
+        }
+      }
+
+      // Columnas 2:1
+      for (let row = 0; row < 3; row++) {
+        const nums = [];
+        for (let col = 0; col < 12; col++) nums.push(col * 3 + (3 - row));
+        const el = document.createElement("div");
+        el.className = "cell outside";
+        el.style.gridColumn = "14";
+        el.style.gridRow = String(row + 1);
+        el.textContent = "2:1";
+        dom.rouletteBoard.appendChild(el);
+        const id = `col_${3 - row}`;
+        registerBet(id, `Columna ${3 - row}`, nums, 2, el, 0.5, 0.5);
+        bindCellEvents(el, id);
+      }
+
+      // Docenas
+      const dozens = [
+        { id: "doz_1", label: "1ª Docena (1–12)", text: "1ª 12", start: 1, col: "2 / span 4" },
+        { id: "doz_2", label: "2ª Docena (13–24)", text: "2ª 12", start: 13, col: "6 / span 4" },
+        { id: "doz_3", label: "3ª Docena (25–36)", text: "3ª 12", start: 25, col: "10 / span 4" }
+      ];
+      dozens.forEach(d => {
+        const nums = Array.from({ length: 12 }, (_, i) => d.start + i);
+        const el = document.createElement("div");
+        el.className = "cell outside";
+        el.style.gridColumn = d.col;
+        el.style.gridRow = "4";
+        el.textContent = d.text;
+        dom.rouletteBoard.appendChild(el);
+        registerBet(d.id, d.label, nums, 2, el, 0.5, 0.5);
+        bindCellEvents(el, d.id);
+      });
+
+      // Suertes sencillas (1:1)
+      const evenBets = [
+        { id: "low", label: "Falta (1–18)", text: "1–18", col: "2 / span 2", nums: Array.from({ length: 18 }, (_, i) => i + 1) },
+        { id: "even", label: "Par", text: "PAR", col: "4 / span 2", nums: Array.from({ length: 18 }, (_, i) => (i + 1) * 2) },
+        { id: "red", label: "Rojo", text: "ROJO", col: "6 / span 2", cls: "red-diamond", nums: Array.from(RED_NUMS) },
+        { id: "black", label: "Negro", text: "NEGRO", col: "8 / span 2", cls: "black-diamond", nums: Array.from({ length: 36 }, (_, i) => i + 1).filter(n => !RED_NUMS.has(n)) },
+        { id: "odd", label: "Impar", text: "IMPAR", col: "10 / span 2", nums: Array.from({ length: 18 }, (_, i) => i * 2 + 1) },
+        { id: "high", label: "Pasa (19–36)", text: "19–36", col: "12 / span 2", nums: Array.from({ length: 18 }, (_, i) => i + 19) }
+      ];
+      evenBets.forEach(b => {
+        const el = document.createElement("div");
+        el.className = `cell outside ${b.cls || ""}`;
+        el.style.gridColumn = b.col;
+        el.style.gridRow = "5";
+        el.textContent = b.text;
+        dom.rouletteBoard.appendChild(el);
+        registerBet(b.id, b.label, b.nums, 1, el, 0.5, 0.5, true);
+        bindCellEvents(el, b.id);
+      });
+
+      // Hotspots internos (Caballos, Transversales, Cuadros, Seisenas)
+      requestAnimationFrame(buildInternalHotspots);
+    }
+
+    function buildInternalHotspots() {
+      dom.hotspotLayer.innerHTML = "";
+      const boardRect = dom.rouletteBoard.getBoundingClientRect();
+      if (!boardRect.width) return;
+
+      const addSpot = (id, label, nums, payout, xPx, yPx, w = 16, h = 16) => {
+        const rx = xPx / boardRect.width;
+        const ry = yPx / boardRect.height;
+        registerBet(id, label, nums, payout, dom.rouletteBoard, rx, ry);
+        const hs = document.createElement("div");
+        hs.className = "bet-hotspot";
+        hs.style.left = `${rx * 100}%`;
+        hs.style.top = `${ry * 100}%`;
+        hs.style.width = `${w}px`;
+        hs.style.height = `${h}px`;
+        bindCellEvents(hs, id);
+        dom.hotspotLayer.appendChild(hs);
+      };
+
+      const relCenter = (el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left - boardRect.left + r.width / 2,
+          y: r.top - boardRect.top + r.height / 2,
+          left: r.left - boardRect.left,
+          right: r.right - boardRect.left,
+          top: r.top - boardRect.top,
+          bottom: r.bottom - boardRect.top
+        };
+      };
+
+      for (let col = 0; col < 12; col++) {
+        for (let row = 0; row < 3; row++) {
+          const n = col * 3 + (3 - row);
+          const c = relCenter(cellElements[n]);
+
+          // Caballo vertical (entre fila actual y la inferior)
+          if (row < 2) {
+            const nBelow = col * 3 + (3 - (row + 1));
+            addSpot(`split_${nBelow}_${n}`, `Caballo ${nBelow}/${n}`, [nBelow, n], 17, c.x, c.bottom + 1, 22, 12);
+          }
+
+          // Caballo horizontal (entre columna actual y la derecha)
+          if (col < 11) {
+            const nRight = (col + 1) * 3 + (3 - row);
+            addSpot(`split_${n}_${nRight}`, `Caballo ${n}/${nRight}`, [n, nRight], 17, c.right + 1, c.y, 12, 22);
+          }
+
+          // Cuadro (Corner) en intersección de 4 números
+          if (col < 11 && row < 2) {
+            const n1 = col * 3 + (3 - (row + 1));
+            const n2 = col * 3 + (3 - row);
+            const n3 = (col + 1) * 3 + (3 - (row + 1));
+            const n4 = (col + 1) * 3 + (3 - row);
+            addSpot(`corner_${n1}_${n2}_${n3}_${n4}`, `Cuadro ${n1}/${n2}/${n3}/${n4}`, [n1, n2, n3, n4], 8, c.right + 1, c.bottom + 1, 16, 16);
+          }
+        }
+
+        // Transversal (Street) en el borde inferior de cada columna
+        const base = col * 3 + 1;
+        const cBot = relCenter(cellElements[base]);
+        addSpot(`street_${base}`, `Transversal ${base}–${base + 2}`, [base, base + 1, base + 2], 11, cBot.x, cBot.bottom + 1, 22, 12);
+
+        // Seisena (Six Line) entre dos transversales
+        if (col < 11) {
+          addSpot(`six_${base}`, `Seisena ${base}–${base + 5}`, [base, base + 1, base + 2, base + 3, base + 4, base + 5], 5, cBot.right + 1, cBot.bottom + 1, 16, 16);
+        }
+      }
+      renderChips();
+    }
+
+    function bindCellEvents(el, betId) {
+      el.addEventListener("mouseenter", () => {
+        const info = BET_CATALOG[betId];
+        if (!info) return;
+        dom.betTooltip.textContent = `${info.label} · Pago ${info.payout}:1`;
+        info.numbers.forEach(n => cellElements[n]?.classList.add("highlighted"));
+      });
+      el.addEventListener("mouseleave", () => {
+        const info = BET_CATALOG[betId];
+        if (!info) return;
+        info.numbers.forEach(n => cellElements[n]?.classList.remove("highlighted"));
+      });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        placeBet(betId, state.selectedChip);
+      });
+    }
+
+    function buildRacetrack() {
+      dom.racetrackNums.innerHTML = "";
+      WHEEL_ORDER.forEach((n, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `rt-num ${getColor(n)}`;
+        btn.textContent = String(n);
+        btn.title = `Apostar ${n} y ±${state.neighborCount} vecinos`;
+        btn.addEventListener("click", () => {
+          const entries = [];
+          for (let d = -state.neighborCount; d <= state.neighborCount; d++) {
+            const target = WHEEL_ORDER[(idx + d + 37) % 37];
+            entries.push({ id: `straight_${target}`, amount: state.selectedChip });
+          }
+          placeBatchBets(entries, `${n} y ±${state.neighborCount} vecinos`);
+        });
+        dom.racetrackNums.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       7. APUESTAS, FICHAS Y SINCRONIZACIÓN CON FIRESTORE
+       ========================================================================= */
+    function getTotalBet() {
+      return Object.values(state.bets).reduce((a, b) => a + b, 0);
+    }
+
+    function canBetNow() {
+      if (state.isSpinning) return false;
+      if (state.mode === "multiplayer" && state.phase !== "betting") return false;
+      return true;
+    }
+
+    function placeBet(betId, amount) {
+      if (!canBetNow()) {
+        showToast("No va más · Espera a la siguiente ronda de apuestas.");
+        return;
+      }
+      if (state.balance < amount) {
+        showToast("Saldo insuficiente. Pulsa +1000 para recargar fichas.");
+        return;
+      }
+      clearWinVisuals();
+      state.balance = Math.round((state.balance - amount) * 100) / 100;
+      state.bets[betId] = Math.round(((state.bets[betId] || 0) + amount) * 100) / 100;
+      state.undoStack.push([{ id: betId, amount }]);
+      audio.playChip();
+      const info = BET_CATALOG[betId];
+      if (info) croupierSay(`Apuesta en ${info.label} aceptada. ¡Suerte, ${state.playerName}!`, "idle");
+      renderChips();
+      updateHUD();
+      syncLocalPlayerToRoom();
+    }
+
+    function placeBatchBets(entries, label) {
+      if (!canBetNow()) {
+        showToast("No va más · Espera a la siguiente ronda.");
+        return;
+      }
+      const total = entries.reduce((s, e) => s + e.amount, 0);
+      if (state.balance < total) {
+        showToast(`Necesitas ${total} fichas para ${label}.`);
+        return;
+      }
+      clearWinVisuals();
+      state.balance = Math.round((state.balance - total) * 100) / 100;
+      entries.forEach(e => {
+        state.bets[e.id] = Math.round(((state.bets[e.id] || 0) + e.amount) * 100) / 100;
+      });
+      state.undoStack.push(entries);
+      audio.playChip();
+      croupierSay(`Jugada anunciada: ${label}. ¡Excelente elección!`, "idle");
+      renderChips();
+      updateHUD();
+      syncLocalPlayerToRoom();
+    }
+
+    function getBetCoords(betId) {
+      const info = BET_CATALOG[betId];
+      if (!info || !info.anchorEl) return null;
+      const boardRect = dom.rouletteBoard.getBoundingClientRect();
+      if (!boardRect.width) return null;
+      if (info.anchorEl === dom.rouletteBoard) {
+        return { x: info.rx * 100, y: info.ry * 100 };
+      }
+      const r = info.anchorEl.getBoundingClientRect();
+      const x = ((r.left - boardRect.left + r.width * info.rx) / boardRect.width) * 100;
+      const y = ((r.top - boardRect.top + r.height * info.ry) / boardRect.height) * 100;
+      return { x, y };
+    }
+
+    function renderChips(winningBetIds = null) {
+      dom.chipsLayer.innerHTML = "";
+
+      // Fichas propias
+      Object.entries(state.bets).forEach(([betId, amt]) => {
+        if (amt <= 0) return;
+        const pos = getBetCoords(betId);
+        if (!pos) return;
+        const chip = document.createElement("div");
+        chip.className = "table-chip" + (winningBetIds && winningBetIds.has(betId) ? " win-chip" : "");
+        chip.style.left = `${pos.x}%`;
+        chip.style.top = `${pos.y}%`;
+        chip.style.background = `radial-gradient(circle at 35% 30%, ${state.playerColor}, #1a0b2e 135%)`;
+        chip.textContent = amt >= 1000 ? `${(amt / 1000).toFixed(1)}k` : String(amt);
+        dom.chipsLayer.appendChild(chip);
+      });
+
+      // Indicadores de apuestas de otros jugadores en sala multijugador
+      if (state.mode === "multiplayer" && state.roomData && state.roomData.players) {
+        const othersByBet = {};
+        Object.values(state.roomData.players).forEach(p => {
+          if (currentUser && p.uid === currentUser.uid) return;
+          if (!p.bets) return;
+          Object.entries(p.bets).forEach(([betId, amt]) => {
+            if (amt > 0) {
+              if (!othersByBet[betId]) othersByBet[betId] = [];
+              othersByBet[betId].push(p.color || "#38bdf8");
+            }
+          });
+        });
+
+        Object.entries(othersByBet).forEach(([betId, colors]) => {
+          const pos = getBetCoords(betId);
+          if (!pos) return;
+          const wrap = document.createElement("div");
+          wrap.className = "other-bets-dots";
+          wrap.style.left = `${pos.x}%`;
+          wrap.style.top = `${Math.max(4, pos.y - 4.2)}%`;
+          colors.slice(0, 4).forEach(c => {
+            const dot = document.createElement("span");
+            dot.className = "other-dot";
+            dot.style.background = c;
+            wrap.appendChild(dot);
+          });
+          dom.chipsLayer.appendChild(wrap);
+        });
+      }
+    }
+
+    function clearWinVisuals() {
+      Object.values(cellElements).forEach(el => el.classList.remove("winning-cell"));
+      dom.dollyMarker.style.display = "none";
+      dom.payoutBreakdown.style.display = "none";
+    }
+
+    function updateHUD() {
+      dom.hudBalance.textContent = formatNum(state.balance);
+      dom.hudBet.textContent = formatNum(getTotalBet());
+      const locked = !canBetNow();
+      dom.btnUndo.disabled = locked || state.undoStack.length === 0;
+      dom.btnClear.disabled = locked || getTotalBet() === 0;
+      dom.btnRebet.disabled = locked || Object.keys(state.lastBets).length === 0;
+      dom.btnDouble.disabled = locked || getTotalBet() === 0;
+
+      if (state.mode === "multiplayer") {
+        dom.laPartageToggle.disabled = !state.isHost || state.isSpinning;
+        if (!state.isHost) {
+          dom.btnSpin.disabled = true;
+          dom.btnSpin.textContent = state.isSpinning ? "Girando..." : "Anfitrión Gira";
+        } else {
+          if (state.phase === "result") {
+            dom.btnSpin.disabled = false;
+            dom.btnSpin.textContent = "Nueva Ronda";
+          } else {
+            dom.btnSpin.disabled = state.isSpinning;
+            dom.btnSpin.textContent = state.isSpinning ? "Girando..." : "Girar Ruleta";
+          }
+        }
+      } else {
+        dom.laPartageToggle.disabled = state.isSpinning;
+        dom.btnSpin.disabled = state.isSpinning;
+        dom.btnSpin.textContent = state.isSpinning ? "Girando..." : "Girar Ruleta";
+      }
+
+      dom.phasePill.textContent = state.isSpinning
+        ? "No va más · Girando"
+        : state.phase === "result"
+        ? "Resultados de Ronda"
+        : "Fase de Apuestas";
+      dom.phasePill.classList.toggle("locked", state.isSpinning || state.phase === "result");
+    }
+
+    /* =========================================================================
+       8. MOTOR GRÁFICO DE LA RUEDA EUROPEA (CANVAS)
+       ========================================================================= */
+    const ctx = dom.wheelCanvas.getContext("2d");
+    const wheelAnim = {
+      wheelAngle: 0,
+      ballAngle: 0,
+      ballRadiusRatio: 0.85,
+      spinning: false,
+      startTime: 0,
+      duration: 5000,
+      startWheelAngle: 0,
+      targetWheelAngle: 0,
+      startBallAngle: 0,
+      targetBallAngle: 0,
+      winningNumber: null,
+      lastTickSector: -1,
+      onFinish: null
+    };
+
+    function resizeWheelCanvas() {
+      const size = dom.wheelStage.clientWidth || 300;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dom.wheelCanvas.width = size * dpr;
+      dom.wheelCanvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const size = dom.wheelStage.clientWidth || 300;
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size * 0.48;
+      ctx.clearRect(0, 0, size, size);
+
+      // Aro exterior madera oscura / morado nocturno
+      const outerGrad = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r);
+      outerGrad.addColorStop(0, "#2d1452");
+      outerGrad.addColorStop(0.75, "#1a0b2e");
+      outerGrad.addColorStop(1, "#0d041a");
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = outerGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#d4af37";
+      ctx.stroke();
+
+      // Deflectores metálicos dorados
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const dx = cx + Math.cos(a) * (r * 0.88);
+        const dy = cy + Math.sin(a) * (r * 0.88);
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(a);
+        ctx.fillStyle = "#f5d061";
+        ctx.beginPath();
+        ctx.moveTo(0, -4); ctx.lineTo(6, 0); ctx.lineTo(0, 4); ctx.lineTo(-6, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Cilindro rotatorio de 37 casillas
+      const slice = (Math.PI * 2) / 37;
+      const pocketOuter = r * 0.78;
+      const pocketInner = r * 0.52;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wheelAnim.wheelAngle);
+
+      WHEEL_ORDER.forEach((num, idx) => {
+        const a0 = idx * slice - slice / 2;
+        const a1 = a0 + slice;
+        ctx.beginPath();
+        ctx.arc(0, 0, pocketOuter, a0, a1);
+        ctx.arc(0, 0, pocketInner, a1, a0, true);
+        ctx.closePath();
+        ctx.fillStyle = num === 0 ? "#0f8a47" : RED_NUMS.has(num) ? "#c41e2e" : "#14161a";
+        ctx.fill();
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Número
+        ctx.save();
+        ctx.rotate(idx * slice);
+        ctx.translate(pocketOuter * 0.86, 0);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.max(8, Math.floor(size * 0.032))}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(num), 0, 0);
+        ctx.restore();
+      });
+
+      // Centro dorado del cilindro
+      const hubGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, pocketInner);
+      hubGrad.addColorStop(0, "#f5d061");
+      hubGrad.addColorStop(0.35, "#8c6d1f");
+      hubGrad.addColorStop(0.75, "#1a0b2e");
+      hubGrad.addColorStop(1, "#0b3d2c");
+      ctx.beginPath();
+      ctx.arc(0, 0, pocketInner, 0, Math.PI * 2);
+      ctx.fillStyle = hubGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#f5d061";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Torretas del centro
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * pocketInner * 0.68, Math.sin(a) * pocketInner * 0.68);
+        ctx.strokeStyle = "#f5d061";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Bola blanca nacarada
+      const bx = cx + Math.cos(wheelAnim.ballAngle) * (r * wheelAnim.ballRadiusRatio);
+      const by = cy + Math.sin(wheelAnim.ballAngle) * (r * wheelAnim.ballRadiusRatio);
+      const bRad = Math.max(4.5, size * 0.02);
+      const ballGrad = ctx.createRadialGradient(bx - 1.5, by - 1.5, 1, bx, by, bRad);
+      ballGrad.addColorStop(0, "#ffffff");
+      ballGrad.addColorStop(0.7, "#e2e8f0");
+      ballGrad.addColorStop(1, "#94a3b8");
+      ctx.beginPath();
+      ctx.arc(bx, by, bRad, 0, Math.PI * 2);
+      ctx.fillStyle = ballGrad;
+      ctx.fill();
+    }
+
+    function startWheelSpin(winNum, onFinish) {
+      const idx = WHEEL_ORDER.indexOf(winNum);
+      const slice = (Math.PI * 2) / 37;
+      wheelAnim.spinning = true;
+      wheelAnim.winningNumber = winNum;
+      wheelAnim.startTime = performance.now();
+      wheelAnim.duration = 5000;
+      wheelAnim.startWheelAngle = wheelAnim.wheelAngle;
+      wheelAnim.targetWheelAngle = wheelAnim.wheelAngle + Math.PI * 2 * 3 + Math.random() * Math.PI * 2;
+
+      const finalPocketAngle = wheelAnim.targetWheelAngle + idx * slice;
+      const desiredBallEnd = finalPocketAngle;
+      const currentNorm = wheelAnim.ballAngle;
+      wheelAnim.startBallAngle = currentNorm;
+      // Girar en sentido contrario (negativo) unas 6 vueltas hasta aterrizar exactamente en la casilla
+      const turns = Math.ceil((currentNorm - desiredBallEnd) / (Math.PI * 2)) + 6;
+      wheelAnim.targetBallAngle = desiredBallEnd - turns * Math.PI * 2;
+      wheelAnim.onFinish = onFinish;
+      wheelAnim.lastTickSector = -1;
+    }
+
+    function animateLoop(now) {
+      if (wheelAnim.spinning) {
+        const t = Math.min(1, (now - wheelAnim.startTime) / wheelAnim.duration);
+        const easeOut = 1 - Math.pow(1 - t, 3.2);
+        wheelAnim.wheelAngle = wheelAnim.startWheelAngle + (wheelAnim.targetWheelAngle - wheelAnim.startWheelAngle) * easeOut;
+        wheelAnim.ballAngle = wheelAnim.startBallAngle + (wheelAnim.targetBallAngle - wheelAnim.startBallAngle) * easeOut;
+
+        if (t < 0.68) {
+          wheelAnim.ballRadiusRatio = 0.86;
+        } else {
+          const dropT = (t - 0.68) / 0.32;
+          const bounce = Math.sin(dropT * Math.PI * 3) * (1 - dropT) * 0.045;
+          wheelAnim.ballRadiusRatio = 0.86 - dropT * 0.22 + bounce;
+        }
+
+        const sector = Math.floor(((wheelAnim.ballAngle - wheelAnim.wheelAngle) / (Math.PI * 2)) * 37);
+        if (sector !== wheelAnim.lastTickSector && t < 0.96) {
+          wheelAnim.lastTickSector = sector;
+          if (t > 0.55) audio.playBallTick();
+        }
+
+        if (t >= 1) {
+          wheelAnim.spinning = false;
+          wheelAnim.ballRadiusRatio = 0.64;
+          if (wheelAnim.onFinish) wheelAnim.onFinish(wheelAnim.winningNumber);
+        }
+      } else {
+        wheelAnim.wheelAngle += 0.0025;
+        if (wheelAnim.winningNumber !== null) {
+          const idx = WHEEL_ORDER.indexOf(wheelAnim.winningNumber);
+          wheelAnim.ballAngle = wheelAnim.wheelAngle + idx * ((Math.PI * 2) / 37);
+        } else {
+          wheelAnim.ballAngle -= 0.006;
+        }
+      }
+
+      drawWheel();
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* =========================================================================
+       9. RESOLUCIÓN DE TIRADA, PAGOS Y ESTADÍSTICAS
+       ========================================================================= */
+    function resolveSpinLocal(winNum) {
+      state.isSpinning = false;
+      state.lastBets = { ...state.bets };
+
+      let totalStaked = 0;
+      let totalReturn = 0;
+      const winningBetIds = new Set();
+      const lines = [];
+
+      Object.entries(state.bets).forEach(([betId, stake]) => {
+        if (stake <= 0) return;
+        totalStaked += stake;
+        const info = BET_CATALOG[betId];
+        if (!info) return;
+
+        if (info.numbers.includes(winNum)) {
+          const ret = stake * (info.payout + 1);
+          totalReturn += ret;
+          winningBetIds.add(betId);
+          lines.push({ label: info.label, ret });
+        } else if (winNum === 0 && state.laPartage && info.isEvenMoney) {
+          const ret = Math.round(stake * 0.5 * 100) / 100;
+          totalReturn += ret;
+          winningBetIds.add(betId);
+          lines.push({ label: `${info.label} (La Partage)`, ret });
+        }
+      });
+
+      state.balance = Math.round((state.balance + totalReturn) * 100) / 100;
+      dom.hudLastWin.textContent = formatNum(totalReturn);
+
+      // Mostrar Dolly e iluminar casilla ganadora
+      const winCell = cellElements[winNum];
+      if (winCell) {
+        winCell.classList.add("winning-cell");
+        const pos = getBetCoords(`straight_${winNum}`);
+        if (pos) {
+          dom.dollyMarker.style.left = `${pos.x}%`;
+          dom.dollyMarker.style.top = `${pos.y}%`;
+          dom.dollyMarker.style.display = "block";
+        }
+      }
+
+      // Banner resultado
+      const colClass = getColor(winNum);
+      dom.resultBadge.className = `result-badge ${colClass}`;
+      dom.resultBadge.textContent = String(winNum);
+      const parity = winNum === 0 ? "Cero" : winNum % 2 === 0 ? "Par" : "Impar";
+
+      if (totalStaked === 0) {
+        dom.resultHeadline.textContent = `Número ${winNum} · ${colorNameES(winNum)}`;
+        dom.resultSubline.textContent = `${parity} · Sin apuestas propias en esta ronda.`;
+        croupierSay(`¡Salió el ${winNum} ${colorNameES(winNum)}! Preparen sus fichas para la próxima.`, "idle");
+      } else if (totalReturn > 0) {
+        dom.resultHeadline.textContent = `¡Premio de ${formatNum(totalReturn)} fichas!`;
+        dom.resultSubline.textContent = `${winNum} ${colorNameES(winNum)} · ${parity}`;
+        audio.playWin(totalReturn >= totalStaked * 5);
+        croupierSay(`¡Enhorabuena, ${state.playerName}! El ${winNum} ${colorNameES(winNum)} te da ${formatNum(totalReturn)} fichas.`, "celebrate");
+      } else {
+        dom.resultHeadline.textContent = `Número ${winNum} · ${colorNameES(winNum)}`;
+        dom.resultSubline.textContent = `${parity} · Sin premio esta tirada.`;
+        audio.playLose();
+        croupierSay(winNum === 0 ? "¡Cero verde en Medianoche Roulette!" : `Cayó el ${winNum} ${colorNameES(winNum)}. ¡La noche es joven!`, "idle");
+      }
+
+      if (lines.length > 0) {
+        dom.payoutBreakdown.innerHTML = lines.map(l => `<div class="payout-line"><span>${l.label}</span><strong style="color:var(--gold-bright);">+${formatNum(l.ret)}</strong></div>`).join("");
+        dom.payoutBreakdown.style.display = "block";
+      } else {
+        dom.payoutBreakdown.style.display = "none";
+      }
+
+      renderChips(winningBetIds);
+
+      // Limpiar apuestas para la siguiente ronda tras mostrar el resultado
+      state.bets = {};
+      state.undoStack = [];
+
+      if (state.mode === "solo") {
+        state.history.unshift(winNum);
+        if (state.history.length > 100) state.history.pop();
+        renderStatistics();
+        updateHUD();
+      } else {
+        syncPlayerResultToRoom(totalReturn, winNum);
+      }
+    }
+
+    function renderStatistics() {
+      const hist = state.history;
+      if (!hist.length) {
+        dom.historyStrip.innerHTML = `<span style="font-size:0.76rem; color:var(--text-muted);">Sin tiradas todavía.</span>`;
+        return;
+      }
+
+      dom.historyStrip.innerHTML = hist.slice(0, 20).map((n, i) =>
+        `<span class="hist-pill ${getColor(n)} ${i === 0 ? "latest" : ""}">${n}</span>`
+      ).join("");
+
+      const total = hist.length;
+      const redC = hist.filter(n => RED_NUMS.has(n)).length;
+      const zeroC = hist.filter(n => n === 0).length;
+      const blackC = total - redC - zeroC;
+      const nonZero = total - zeroC;
+      const evenC = hist.filter(n => n > 0 && n % 2 === 0).length;
+      const oddC = nonZero - evenC;
+
+      const pR = Math.round((redC / total) * 100);
+      const pZ = Math.round((zeroC / total) * 100);
+      const pB = Math.max(0, 100 - pR - pZ);
+      dom.pctRed.textContent = `${pR}%`;
+      dom.pctZero.textContent = `${pZ}%`;
+      dom.pctBlack.textContent = `${pB}%`;
+      dom.barRed.style.width = `${pR}%`;
+      dom.barZero.style.width = `${pZ}%`;
+      dom.barBlack.style.width = `${pB}%`;
+
+      const pE = nonZero ? Math.round((evenC / nonZero) * 100) : 0;
+      const pO = nonZero ? 100 - pE : 0;
+      dom.pctEven.textContent = `${pE}%`;
+      dom.pctOdd.textContent = `${pO}%`;
+      dom.barEven.style.width = `${pE}%`;
+      dom.barOdd.style.width = `${pO}%`;
+
+      const counts = Array.from({ length: 37 }, (_, n) => ({ n, c: 0 }));
+      hist.forEach(n => { if (counts[n]) counts[n].c++; });
+      const hot = [...counts].sort((a, b) => b.c - a.c).slice(0, 4);
+      const cold = [...counts].sort((a, b) => a.c - b.c).slice(0, 4);
+      dom.hotNumbers.innerHTML = hot.map(x => `<span class="hist-pill ${getColor(x.n)}">${x.n}</span>`).join("");
+      dom.coldNumbers.innerHTML = cold.map(x => `<span class="hist-pill ${getColor(x.n)}">${x.n}</span>`).join("");
+    }
+
+    /* =========================================================================
+       10. MULTIJUGADOR ONLINE CON FIRESTORE (CREAR, UNIRSE, SINCRONIZAR)
+       ========================================================================= */
+    async function createRoom() {
+      const name = dom.playerNameInput.value.trim() || "Anfitrión";
+      state.playerName = name;
+      if (!firebaseReady || !currentUser) {
+        showToast("Conectando con el servidor multijugador... intenta de nuevo en un segundo.");
+        await initFirebase();
+        if (!firebaseReady || !currentUser) {
+          showToast("No se pudo conectar al modo online. Puedes usar 'Jugar Solo'.");
+          return;
+        }
+      }
+
+      const code = generateRoomCode();
+      const roomRef = getRoomRef(code);
+      const me = {
+        uid: currentUser.uid,
+        name: state.playerName,
+        color: state.playerColor,
+        balance: 1000,
+        currentBet: 0,
+        lastWin: 0,
+        bets: {},
+        isHost: true
+      };
+
+      try {
+        await setDoc(roomRef, {
+          code,
+          hostId: currentUser.uid,
+          status: "waiting",
+          phase: "betting",
+          roundId: 0,
+          winningNumber: null,
+          laPartage: false,
+          history: [],
+          players: { [currentUser.uid]: me }
+        });
+        enterMultiplayerRoom(code, true);
+      } catch (err) {
+        console.error(err);
+        showToast("Error al crear la sala. Inténtalo de nuevo.");
+      }
+    }
+
+    async function joinRoom() {
+      const name = dom.playerNameInput.value.trim() || "Jugador";
+      const code = dom.joinCodeInput.value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast("Introduce un código de sala válido.");
+        return;
+      }
+      state.playerName = name;
+
+      if (!firebaseReady || !currentUser) {
+        await initFirebase();
+        if (!firebaseReady || !currentUser) {
+          showToast("No se pudo conectar al modo online.");
+          return;
+        }
+      }
+
+      try {
+        const roomRef = getRoomRef(code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(`No existe ninguna sala con el código ${code}.`);
+          return;
+        }
+        const data = snap.data();
+        const me = {
+          uid: currentUser.uid,
+          name: state.playerName,
+          color: state.playerColor,
+          balance: 1000,
+          currentBet: 0,
+          lastWin: 0,
+          bets: {},
+          isHost: data.hostId === currentUser.uid
+        };
+        await updateDoc(roomRef, { [`players.${currentUser.uid}`]: me });
+        enterMultiplayerRoom(code, data.hostId === currentUser.uid);
+      } catch (err) {
+        console.error(err);
+        showToast("Error al unirse a la sala.");
+      }
+    }
+
+    function enterMultiplayerRoom(code, isHost) {
+      state.mode = "multiplayer";
+      state.roomCode = code;
+      state.isHost = isHost;
+      state.balance = 1000;
+      state.bets = {};
+      state.lastBets = {};
+      state.undoStack = [];
+      state.lastAnimatedRound = 0;
+
+      dom.waitingRoomCode.textContent = code;
+      dom.btnCopyRoomChip.textContent = code;
+      dom.modeSubtitle.textContent = `Sala ${code} · ${isHost ? "Anfitrión" : "Invitado"}`;
+      dom.roomPanel.classList.remove("hidden");
+
+      if (state.unsubscribeRoom) state.unsubscribeRoom();
+      const roomRef = getRoomRef(code);
+
+      state.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) {
+          showToast("La sala fue cerrada.");
+          leaveToLobby();
+          return;
+        }
+        const data = snap.data();
+        state.roomData = data;
+        state.isHost = currentUser && data.hostId === currentUser.uid;
+        state.laPartage = Boolean(data.laPartage);
+        dom.laPartageToggle.checked = state.laPartage;
+        state.history = Array.isArray(data.history) ? data.history : [];
+        state.phase = data.phase || "betting";
+
+        renderRoomPlayers(data.players || {});
+        renderStatistics();
+
+        if (data.status === "waiting") {
+          dom.lobbyScreen.classList.add("hidden");
+          dom.gameShell.classList.add("hidden");
+          dom.waitingScreen.classList.remove("hidden");
+          dom.waitingHostControls.classList.toggle("hidden", !state.isHost);
+          dom.waitingGuestNote.classList.toggle("hidden", state.isHost);
+        } else {
+          const wasHidden = dom.gameShell.classList.contains("hidden");
+          dom.lobbyScreen.classList.add("hidden");
+          dom.waitingScreen.classList.add("hidden");
+          dom.gameShell.classList.remove("hidden");
+          if (wasHidden) {
+            resizeWheelCanvas();
+            buildInternalHotspots();
+            croupierSay(`¡Bienvenidos a la Sala ${code}! Hagan sus apuestas.`, "idle");
+          }
+
+          // Disparar giro sincronizado cuando el anfitrión lanza un nuevo roundId
+          if (data.phase === "spinning" && data.roundId > state.lastAnimatedRound && typeof data.winningNumber === "number") {
+            state.lastAnimatedRound = data.roundId;
+            state.isSpinning = true;
+            clearWinVisuals();
+            dom.resultBadge.className = "result-badge idle";
+            dom.resultBadge.textContent = "•••";
+            dom.resultHeadline.textContent = "¡No va más!";
+            dom.resultSubline.textContent = "La bola gira sincronizada para toda la sala.";
+            croupierSay("¡No va más! La bola corre por el cilindro de Medianoche.", "dealing");
+            updateHUD();
+            startWheelSpin(data.winningNumber, (winNum) => resolveSpinLocal(winNum));
+          } else if (data.phase === "betting" && !state.isSpinning) {
+            renderChips();
+            updateHUD();
+          } else {
+            renderChips();
+            updateHUD();
+          }
+        }
+      }, (err) => {
+        console.error("Error de sincronización:", err);
+        showToast("Error de conexión con la sala.");
+      });
+    }
+
+    function renderRoomPlayers(playersMap) {
+      const list = Object.values(playersMap);
+      dom.waitingCount.textContent = String(list.length);
+
+      // Lista en sala de espera
+      dom.waitingPlayersList.innerHTML = list.map(p => `
+        <div class="player-row">
+          <div class="player-id-wrap">
+            <span class="player-dot" style="background:${p.color || "#f5d061"}"></span>
+            <strong>${escapeHtml(p.name)}</strong>
+          </div>
+          ${p.isHost ? `<span class="host-crown">👑 Anfitrión</span>` : `<span style="font-size:0.75rem; color:var(--text-muted);">Listo</span>`}
+        </div>
+      `).join("");
+
+      // Lista en mesa
+      dom.roomPlayersList.innerHTML = list.map(p => `
+        <div class="room-player-item">
+          <div class="player-id-wrap">
+            <span class="player-dot" style="background:${p.color || "#f5d061"}"></span>
+            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              ${escapeHtml(p.name)} ${p.isHost ? "👑" : ""}
+            </span>
+          </div>
+          <div class="room-player-meta">
+            <div style="color:var(--gold-bright); font-weight:800;">${formatNum(p.balance)}</div>
+            <div style="color:var(--text-muted); font-size:0.66rem;">Ap: ${formatNum(p.currentBet || 0)} · +${formatNum(p.lastWin || 0)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function syncLocalPlayerToRoom() {
+      if (state.mode !== "multiplayer" || !state.roomCode || !currentUser || !db) return;
+      try {
+        await updateDoc(getRoomRef(state.roomCode), {
+          [`players.${currentUser.uid}.balance`]: state.balance,
+          [`players.${currentUser.uid}.currentBet`]: getTotalBet(),
+          [`players.${currentUser.uid}.bets`]: state.bets
+        });
+      } catch (e) {}
+    }
+
+    async function syncPlayerResultToRoom(totalReturn, winNum) {
+      if (!state.roomCode || !currentUser || !db) return;
+      try {
+        const updates = {
+          [`players.${currentUser.uid}.balance`]: state.balance,
+          [`players.${currentUser.uid}.currentBet`]: 0,
+          [`players.${currentUser.uid}.lastWin`]: totalReturn,
+          [`players.${currentUser.uid}.bets`]: {}
+        };
+        if (state.isHost) {
+          const newHist = [winNum, ...(state.roomData?.history || [])].slice(0, 100);
+          updates.history = newHist;
+          updates.phase = "result";
+        }
+        await updateDoc(getRoomRef(state.roomCode), updates);
+        updateHUD();
+      } catch (e) {}
+    }
+
+    async function triggerSpin() {
+      if (state.isSpinning) return;
+
+      if (state.mode === "solo") {
+        state.isSpinning = true;
+        clearWinVisuals();
+        const winNum = secureRandomInt(37);
+        dom.resultBadge.className = "result-badge idle";
+        dom.resultBadge.textContent = "•••";
+        dom.resultHeadline.textContent = "¡No va más!";
+        dom.resultSubline.textContent = "La bola gira sobre el cilindro europeo.";
+        croupierSay("¡No va más! Mucha suerte en Medianoche Roulette.", "dealing");
+        updateHUD();
+        startWheelSpin(winNum, (n) => resolveSpinLocal(n));
+        return;
+      }
+
+      if (!state.isHost || !state.roomCode || !currentUser) return;
+
+      if (state.phase === "result") {
+        await updateDoc(getRoomRef(state.roomCode), { phase: "betting" });
+        clearWinVisuals();
+        croupierSay("¡Nueva ronda abierta! Hagan juego, señores.", "idle");
+        return;
+      }
+
+      const winNum = secureRandomInt(37);
+      const nextRound = (state.roomData?.roundId || 0) + 1;
+      await updateDoc(getRoomRef(state.roomCode), {
+        phase: "spinning",
+        roundId: nextRound,
+        winningNumber: winNum
+      });
+    }
+
+    async function leaveToLobby() {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      if (state.mode === "multiplayer" && state.roomCode && currentUser && db) {
+        try {
+          await updateDoc(getRoomRef(state.roomCode), {
+            [`players.${currentUser.uid}`]: deleteField()
+          });
+        } catch (e) {}
+      }
+      state.mode = "solo";
+      state.roomCode = null;
+      state.roomData = null;
+      state.isSpinning = false;
+      state.phase = "betting";
+      dom.waitingScreen.classList.add("hidden");
+      dom.gameShell.classList.add("hidden");
+      dom.lobbyScreen.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       11. EVENTOS DE INTERFAZ
+       ========================================================================= */
+    function bindEvents() {
+      // Desbloqueo automático de música al primer clic
+      const unlock = () => {
+        if (audio.musicEnabled && !audio.musicPlaying) audio.startMusic();
+        window.removeEventListener("pointerdown", unlock);
+      };
+      window.addEventListener("pointerdown", unlock);
+
+      // Selector de color en lobby
+      dom.colorPickerRow.querySelectorAll(".color-swatch").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dom.colorPickerRow.querySelectorAll(".color-swatch").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.playerColor = btn.dataset.color;
+        });
+      });
+
+      dom.btnCreateRoom.addEventListener("click", createRoom);
+      dom.btnJoinRoom.addEventListener("click", joinRoom);
+      dom.btnPlaySolo.addEventListener("click", () => {
+        state.mode = "solo";
+        state.isHost = true;
+        state.playerName = dom.playerNameInput.value.trim() || "Jugador";
+        state.balance = 1000;
+        state.bets = {};
+        state.lastBets = {};
+        state.history = [];
+        dom.roomPanel.classList.add("hidden");
+        dom.modeSubtitle.textContent = "Modo Solo · Ruleta Europea 0–36";
+        dom.lobbyScreen.classList.add("hidden");
+        dom.gameShell.classList.remove("hidden");
+        resizeWheelCanvas();
+        buildInternalHotspots();
+        updateHUD();
+        renderStatistics();
+        croupierSay(`¡Bienvenido a Medianoche Roulette, ${state.playerName}! ¡Hagan juego!`, "idle");
+      });
+
+      dom.btnCopyWaitingCode.addEventListener("click", () => copyText(state.roomCode));
+      dom.btnCopyRoomChip.addEventListener("click", () => copyText(state.roomCode));
+
+      dom.btnStartGame.addEventListener("click", async () => {
+        if (!state.isHost || !state.roomCode || !db) return;
+        await updateDoc(getRoomRef(state.roomCode), { status: "playing", phase: "betting" });
+      });
+
+      dom.btnLeaveWaiting.addEventListener("click", leaveToLobby);
+      dom.btnExitLobby.addEventListener("click", leaveToLobby);
+
+      // Música y FX
+      const syncMusicUI = () => {
+        const pct = Math.round(audio.musicVolume * 100);
+        dom.musicBtnLabel.textContent = audio.musicEnabled ? "♫ Música: ON" : "♫ Música: OFF";
+        dom.btnMusic.classList.toggle("active", audio.musicEnabled);
+        dom.musicVolume.value = String(pct);
+        dom.musicVolLabel.textContent = `${pct}%`;
+      };
+
+      dom.btnMusic.addEventListener("click", () => {
+        audio.toggleMusic();
+        syncMusicUI();
+      });
+
+      dom.musicVolume.addEventListener("input", () => {
+        const v = parseInt(dom.musicVolume.value, 10) / 100;
+        audio.setMusicVolume(v);
+        if (v > 0 && !audio.musicEnabled) { audio.musicEnabled = true; audio.startMusic(); }
+        else if (v === 0 && audio.musicEnabled) { audio.musicEnabled = false; audio.stopMusic(); }
+        syncMusicUI();
+      });
+
+      dom.btnMute.addEventListener("click", () => {
+        audio.muted = !audio.muted;
+        dom.muteLabel.textContent = audio.muted ? "FX: OFF" : "FX: ON";
+        dom.btnMute.classList.toggle("active", !audio.muted);
+      });
+
+      dom.laPartageToggle.addEventListener("change", async () => {
+        state.laPartage = dom.laPartageToggle.checked;
+        if (state.mode === "multiplayer" && state.isHost && state.roomCode && db) {
+          await updateDoc(getRoomRef(state.roomCode), { laPartage: state.laPartage });
+        }
+      });
+
+      dom.btnRecharge.addEventListener("click", () => {
+        state.balance += 1000;
+        audio.playChip();
+        updateHUD();
+        syncLocalPlayerToRoom();
+        showToast("Recargadas +1.000 fichas.");
+      });
+
+      dom.btnRules.addEventListener("click", () => dom.rulesModal.classList.add("open"));
+      dom.btnCloseRules.addEventListener("click", () => dom.rulesModal.classList.remove("open"));
+      dom.rulesModal.addEventListener("click", (e) => {
+        if (e.target === dom.rulesModal) dom.rulesModal.classList.remove("open");
+      });
+
+      // Selector de fichas
+      dom.chipRack.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dom.chipRack.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.selectedChip = parseInt(btn.dataset.val, 10);
+          audio.playChip();
+        });
+      });
+
+      // Vecinos del hipódromo
+      document.querySelectorAll(".neighbor-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".neighbor-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.neighborCount = parseInt(btn.dataset.n, 10);
+          buildRacetrack();
+        });
+      });
+
+      // Apuestas anunciadas del hipódromo
+      const CALL_BETS = {
+        voisins: { label: "Vecinos del 0", nums: [22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25] },
+        tiers: { label: "Tercio del Cilindro", nums: [27,13,36,11,30,8,23,10,5,24,16,33] },
+        orphelins: { label: "Huérfanos", nums: [1,20,14,31,9,17,34,6] },
+        jeuzero: { label: "Juego del 0", nums: [12,35,3,26,0,32,15] }
+      };
+      document.querySelectorAll(".call-bet-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const def = CALL_BETS[btn.dataset.call];
+          if (!def) return;
+          const entries = def.nums.map(n => ({ id: `straight_${n}`, amount: state.selectedChip }));
+          placeBatchBets(entries, def.label);
+        });
+      });
+
+      // Acciones de mesa
+      dom.btnUndo.addEventListener("click", () => {
+        if (!canBetNow() || !state.undoStack.length) return;
+        const last = state.undoStack.pop();
+        last.forEach(e => {
+          state.bets[e.id] = Math.max(0, Math.round(((state.bets[e.id] || 0) - e.amount) * 100) / 100);
+          if (state.bets[e.id] === 0) delete state.bets[e.id];
+          state.balance = Math.round((state.balance + e.amount) * 100) / 100;
+        });
+        renderChips();
+        updateHUD();
+        syncLocalPlayerToRoom();
+      });
+
+      dom.btnClear.addEventListener("click", () => {
+        if (!canBetNow()) return;
+        const total = getTotalBet();
+        if (!total) return;
+        state.balance = Math.round((state.balance + total) * 100) / 100;
+        state.bets = {};
+        state.undoStack = [];
+        renderChips();
+        updateHUD();
+        syncLocalPlayerToRoom();
+      });
+
+      dom.btnRebet.addEventListener("click", () => {
+        const entries = Object.entries(state.lastBets).map(([id, amount]) => ({ id, amount }));
+        if (entries.length) placeBatchBets(entries, "Repetir Jugada");
+      });
+
+      dom.btnDouble.addEventListener("click", () => {
+        const entries = Object.entries(state.bets).map(([id, amount]) => ({ id, amount }));
+        if (entries.length) placeBatchBets(entries, "Doblar Apuesta (x2)");
+      });
+
+      dom.btnSpin.addEventListener("click", triggerSpin);
+
+      // Interacciones con Felicu Tobis
+      dom.btnTipCroupier.addEventListener("click", () => {
+        if (state.balance < 5) {
+          showToast("Necesitas al menos 5 fichas para dar propina a Felicu Tobis.");
+          return;
+        }
+        state.balance = Math.round((state.balance - 5) * 100) / 100;
+        audio.playTip();
+        updateHUD();
+        syncLocalPlayerToRoom();
+        croupierSay(`¡Mil gracias por la propina, ${state.playerName}! Que la suerte te acompañe.`, "celebrate");
+        showToast("Has dado 5 fichas de propina a Felicu Tobis.");
+      });
+
+      let photoUrl = null;
+      dom.btnUploadCroupierPhoto.addEventListener("click", () => dom.croupierPhotoInput.click());
+      dom.croupierPhotoInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (photoUrl) URL.revokeObjectURL(photoUrl);
+        photoUrl = URL.createObjectURL(file);
+        dom.croupierPhotoImg.src = photoUrl;
+        dom.croupierPhotoOverlay.classList.add("active");
+        dom.btnResetCroupierPhoto.classList.remove("hidden");
+        croupierSay("¡Rostro real activado! Felicu Tobis listo para repartir suerte.", "celebrate");
+      });
+      dom.btnResetCroupierPhoto.addEventListener("click", () => {
+        dom.croupierPhotoOverlay.classList.remove("active");
+        dom.croupierPhotoImg.removeAttribute("src");
+        dom.croupierPhotoInput.value = "";
+        dom.btnResetCroupierPhoto.classList.add("hidden");
+      });
+
+      window.addEventListener("resize", () => {
+        if (!dom.gameShell.classList.contains("hidden")) {
+          resizeWheelCanvas();
+          buildInternalHotspots();
+        }
+      });
+    }
+
+    /* =========================================================================
+       12. ARRANQUE INICIAL
+       ========================================================================= */
+    window.onload = async function () {
+      buildBettingTable();
+      buildRacetrack();
+      bindEvents();
+      resizeWheelCanvas();
+      requestAnimationFrame(animateLoop);
+      await initFirebase();
+    };
+  </script>
+</body>
+</html>
